@@ -278,3 +278,8 @@ body:has(.site-footer) main + .site-footer a:hover { color: #fff; }
   html { scroll-behavior: auto !important; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.brand { display:inline-flex; align-items:center; gap:12px; font-size:15px; font-weight:800; letter-spacing:-.04em; }
+.mark { display:grid; place-items:center; width:40px; height:40px; border-radius:13px; background:var(--gradient); color:#fff; box-shadow:0 8px 22px rgba(41,96,233,.2); }
+.dashboard-footer { padding:20px 0 28px; border-top:1px solid var(--line); color:var(--subtle); font:9px var(--mono); letter-spacing:.06em; }
+@media(max-width:640px) { .dashboard-footer { padding-block:18px 24px; } }
