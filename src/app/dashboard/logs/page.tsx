@@ -1,0 +1,2 @@
+import {requireUser} from "@/lib/auth";
+export default async function Logs(){await requireUser();return <><div className="eyebrow">DEVELOPER / REQUEST LOGS</div><h1>Request explorer</h1><p className="muted">Request-level analytics are not yet persisted. No fabricated request history is shown.</p><div className="surface"><h2>Logging is not connected</h2><p className="muted">The planned explorer will show timestamps, endpoint, status and latency while excluding authorization headers, tokens and sensitive payloads.</p></div></>}

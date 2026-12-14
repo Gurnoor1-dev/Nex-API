@@ -1,0 +1,2 @@
+import type {MetadataRoute} from "next";
+export default function sitemap():MetadataRoute.Sitemap{const base="https://nex.veyro-group.com";return ["/","/pricing","/sandbox","/docs","/docs/quickstart","/docs/authentication","/docs/reference","/docs/sdks","/docs/webhooks","/changelog","/status","/legal/terms","/legal/privacy","/legal/acceptable-use"].map(path=>({url:base+path,lastModified:new Date(),changeFrequency:"weekly",priority:path==="/"?1:.6}));}

@@ -1,0 +1,2 @@
+import {requireUser} from "@/lib/auth";
+export default async function Team(){await requireUser();return <><div className="eyebrow">WORKSPACE / TEAM</div><h1>Team access</h1><p className="muted">Team invitations and role-based workspace membership are not enabled yet.</p><div className="surface"><h2>Team management is planned</h2><p className="muted">Future roles: Owner, Admin, Developer and Billing-only, with server-side permission checks.</p></div></>}

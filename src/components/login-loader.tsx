@@ -1,0 +1,2 @@
+"use client";import {useEffect,useState} from "react";
+export function LoginLoader(){const [ready,setReady]=useState(false);useEffect(()=>{const timer=window.setTimeout(()=>setReady(true),4000);return()=>window.clearTimeout(timer)},[]);if(ready)return null;return <div className="boot-screen" role="status" aria-live="polite"><div className="boot-mark">N</div><div className="boot-line"><span/></div><p>INITIALIZING NEX DEVELOPER ENVIRONMENT</p><small>SECURE SESSION · VEYRO NETWORK</small></div>}

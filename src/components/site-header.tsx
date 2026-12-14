@@ -1,0 +1,2 @@
+import Link from "next/link";
+export function SiteHeader(){return <header className="site-header wrap"><Link className="wordmark" href="/"><span className="brand-glyph">N</span>NEX <small>/ VEYRO</small></Link><nav aria-label="Main navigation"><Link href="/docs">Docs</Link><Link href="/pricing">Pricing</Link><Link href="/sandbox">Sandbox</Link><Link href="/changelog">Changelog</Link><Link href="/status">Status</Link></nav><div className="header-actions"><Link href="/login">Sign in</Link><Link className="button primary" href="/login">Get API access ↗</Link></div></header>}

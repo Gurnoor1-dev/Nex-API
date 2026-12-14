@@ -1,0 +1,2 @@
+import Link from "next/link";
+export function SiteFooter(){return <footer className="site-footer wrap"><div><b>NEX / VEYRO</b><p>Community data, made useful.</p></div><nav><Link href="/docs">Documentation</Link><Link href="/pricing">Pricing</Link><Link href="/legal/terms">Terms</Link><Link href="/legal/privacy">Privacy</Link><Link href="/legal/acceptable-use">Acceptable use</Link></nav><small>© {new Date().getFullYear()} VEYRO. Independent community platform.</small></footer>}

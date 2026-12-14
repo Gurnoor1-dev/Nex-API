@@ -1,0 +1,2 @@
+import {requireUser} from "@/lib/auth";
+export default async function Webhooks(){await requireUser();return <><div className="eyebrow">DEVELOPER / WEBHOOKS</div><h1>Webhook endpoints</h1><p className="muted">Webhook registration and delivery infrastructure is planned, not active.</p><div className="surface"><h2>Coming to NEX</h2><p className="muted">Signed payloads, endpoint verification, bounded retries and manual replay controls.</p></div></>}
