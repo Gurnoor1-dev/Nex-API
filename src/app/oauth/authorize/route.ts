@@ -1,8 +1,9 @@
-import {NextRequest,NextResponse} from "next/server";import {createClient,createAdminClient} from "@/lib/supabase/server";import {randomCredential,hashCredential} from "@/lib/crypto";import {z} from "zod";
+import {NextRequest,NextResponse} from "next/server";import {createClient,createAdminClient} from "@/lib/supabase/server";import {randomCredential,hashCredential} from "@/lib/crypto";import {z} from "zod";import {enforceAuthRateLimit} from "@/lib/auth-rate-limit";
 const requestSchema=z.object({client_id:z.string().min(8).max(160),redirect_uri:z.string().url().max(2048),response_type:z.literal("code"),scope:z.string().min(1).max(256),state:z.string().min(16).max(256),code_challenge:z.string().regex(/^[A-Za-z0-9_-]{43}$/),code_challenge_method:z.literal("S256")}).strict();
 function validClient(c:{client_type:string;status:string;redirect_uris:string[];scopes:string[]}|null,uri:string,scope:string[]){return !!c&&c.client_type==="public"&&c.status==="approved"&&c.redirect_uris.includes(uri)&&scope.length>0&&scope.every(s=>c.scopes.includes(s));}
 function validRedirect(uri:string){try{const u=new URL(uri);return u.protocol==="https:"||(u.protocol==="http:"&&(u.hostname==="localhost"||u.hostname==="127.0.0.1"))}catch{return false}}
 export async function GET(req:NextRequest){
+ const throttled=await enforceAuthRateLimit(req);if(throttled)return throttled;
  const p=req.nextUrl.searchParams,clientId=p.get("client_id")||"",uri=p.get("redirect_uri")||"",challenge=p.get("code_challenge")||"",state=p.get("state")||"",scope=(p.get("scope")||"").split(" ").filter(Boolean);
  if(p.get("response_type")!=="code"||p.get("code_challenge_method")!=="S256"||! /^[A-Za-z0-9_-]{43}$/.test(challenge)||state.length<16||state.length>256||!validRedirect(uri)||scope.length===0||scope.length>2)return Response.json({error:"Authorization Code with PKCE S256, state and an exact HTTPS redirect URI are required."},{status:400});
  const {data:c}=await createAdminClient().from("oauth_clients").select("client_name,client_type,status,redirect_uris,scopes").eq("client_id",clientId).maybeSingle();
@@ -11,6 +12,7 @@ export async function GET(req:NextRequest){
  const consent=new URL("/oauth/consent",req.url);for(const [k,v] of p.entries())consent.searchParams.set(k,v);return NextResponse.redirect(consent);
 }
 export async function POST(req:NextRequest){
+ const throttled=await enforceAuthRateLimit(req);if(throttled)return throttled;
  const origin=req.headers.get("origin");if(!origin||origin!==req.nextUrl.origin)return Response.json({error:"Invalid request origin."},{status:403});
  const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)return Response.json({error:"Sign in to authorize this application."},{status:401});
  const length=Number(req.headers.get("content-length")||0);if(length>8192)return Response.json({error:"Request body too large."},{status:413});
