@@ -6,6 +6,9 @@ on:
     branches: [main]
 permissions:
   contents: write
+concurrency:
+  group: nex-ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -34,7 +37,13 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add package-lock.json
             git commit -m "chore: add reproducible npm lockfile"
-            git push origin HEAD:main
+            git fetch origin main
+            if git cat-file -e origin/main:package-lock.json 2>/dev/null; then
+              git reset --hard origin/main
+            else
+              git rebase origin/main
+              git push origin HEAD:main
+            fi
           fi
       - run: npm ci --no-audit --no-fund
       - run: npm audit --audit-level=high
