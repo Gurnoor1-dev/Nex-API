@@ -1,4 +1,4 @@
-name: NEX CI
+name: NEX CI # main branch production verification
 on:
   push:
     branches: [main]
