@@ -10,7 +10,7 @@ export async function POST(req:NextRequest){
  const parsed=schema.safeParse(await req.json().catch(()=>null));if(!parsed.success)return Response.json({error:"Provide kind=events|atc and month=YYYY-MM."},{status:400});
  const {kind,month}=parsed.data,start=month+"-01",date=new Date(start+"T00:00:00Z");if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,7)!==month)return Response.json({error:"Invalid calendar month."},{status:400});date.setUTCMonth(date.getUTCMonth()+1);const end=date.toISOString().slice(0,10);
  const channel=kind==="events"?process.env.DISCORD_EVENTS_CHANNEL_ID:process.env.DISCORD_ATC_CHANNEL_ID;if(!channel)return Response.json({error:"Discord channel ID is not configured."},{status:503});
- let content="",controls:unknown[]=[];
+ let content="";const controls:unknown[]=[];
  if(kind==="atc"){
   const {data,error}=await db.from("atc_schedule_days").select("schedule_date,departure_airport,arrival_airport,featured_airports,notes").gte("schedule_date",start).lt("schedule_date",end).order("schedule_date");if(error)return Response.json({error:"Unable to load the ATC schedule."},{status:500});
   const rows=(data||[]) as ScheduleRow[];content="## IFATC featured airports · "+month+"\n"+(rows.map(x=>"**"+x.schedule_date+"** · "+[x.departure_airport,x.arrival_airport,...(x.featured_airports||[])].filter(Boolean).join(", ")).join("\n")||"No schedule entries have been published.");
