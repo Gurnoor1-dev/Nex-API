@@ -544,3 +544,19 @@ body.sidebar-visible { overflow:hidden; }
 @media(prefers-reduced-motion:reduce) {
  .nex-sidebar,.sidebar-backdrop,.sidebar-links a,.sidebar-link-arrow { transition:none !important; }
 }
+
+html[data-theme="dark"] .plan-grid .surface.pro { background:#14212b; border-color:#28516a; box-shadow:none; }
+html[data-theme="dark"] .side a { color:var(--muted); }
+html[data-theme="dark"] .side a:hover, html[data-theme="dark"] .side a[aria-current="page"] { background:#142b38; color:var(--blue); }
+html[data-theme="dark"] .stat { color:var(--text); }
+html[data-theme="dark"] .data-table th, html[data-theme="dark"] .table th { color:var(--subtle); }
+html[data-theme="dark"] .data-table td, html[data-theme="dark"] .table td,
+html[data-theme="dark"] .data-table th, html[data-theme="dark"] .table th { border-color:var(--line); }
+html[data-theme="dark"] .code-block { background:#080d13; color:#dbe7f2; }
+html[data-theme="dark"] .auth-message { color:#fca5a5; }
+html[data-theme="dark"] .field label { color:var(--muted); }
+html[data-theme="dark"] .btn, html[data-theme="dark"] .button { background:var(--surface); color:var(--text); border-color:var(--line-strong); }
+html[data-theme="dark"] .btn.primary, html[data-theme="dark"] .button.primary { background:var(--gradient); color:#fff; border-color:transparent; }
+html[data-theme="dark"] .sidebar-access { background:#1686b5; color:#fff; }
+html[data-theme="dark"] .hero .mono { color:var(--subtle); }
+html[data-theme="dark"] .feature-row:hover { background:var(--surface-soft); }
