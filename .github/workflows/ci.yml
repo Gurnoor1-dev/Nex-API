@@ -27,6 +27,7 @@ jobs:
           node-version: 22
       - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Commit generated dependency lockfile
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           if [ -n "$(git status --porcelain package-lock.json)" ]; then
             git config user.name "github-actions[bot]"
