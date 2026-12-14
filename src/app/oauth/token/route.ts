@@ -4,9 +4,11 @@ import {z} from "zod";
 import {createAdminClient} from "@/lib/supabase/server";
 import {hashCredential} from "@/lib/crypto";
 import {issueToken} from "@/lib/issue-token";
+import {enforceAuthRateLimit} from "@/lib/auth-rate-limit";
 const schema=z.object({grant_type:z.enum(["client_credentials","authorization_code"]),client_id:z.string().min(8).max(160),client_secret:z.string().min(20).max(256).optional(),scope:z.string().max(256).optional(),redirect_uri:z.string().url().max(2048).optional(),code:z.string().min(20).max(512).optional(),code_verifier:z.string().min(43).max(128).regex(/^[A-Za-z0-9._~-]+$/).optional()}).strict();
 function matchesHash(stored:string,candidate:string){try{const a=Buffer.from(stored,"hex"),b=Buffer.from(candidate,"hex");return a.length===32&&b.length===32&&timingSafeEqual(a,b)}catch{return false}}
 export async function POST(req:NextRequest){
+ const throttled=await enforceAuthRateLimit(req);if(throttled)return throttled;
  const length=Number(req.headers.get("content-length")||0);if(length>8192)return Response.json({error:"Request body too large."},{status:413});
  if(!req.headers.get("content-type")?.toLowerCase().startsWith("application/json"))return Response.json({error:"Content-Type must be application/json."},{status:415});
  const parsed=schema.safeParse(await req.json().catch(()=>null));if(!parsed.success)return Response.json({error:"Invalid token request."},{status:400});
