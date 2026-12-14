@@ -10,4 +10,4 @@ export function middleware(req:NextRequest){
  if(origin){response.headers.append("Vary","Origin");if(isAllowed){response.headers.set("Access-Control-Allow-Origin",origin);response.headers.set("Access-Control-Allow-Methods","GET, POST, OPTIONS");response.headers.set("Access-Control-Allow-Headers","Authorization, Content-Type");}}
  return response;
 }
-export const config={matcher:["/v1/:path*"]};
+export const config={matcher:["/v1/:path*","/oauth/token"]};
