@@ -1,7 +1,8 @@
-import {NextRequest} from "next/server";import {z} from "zod";import {createClient,createAdminClient} from "@/lib/supabase/server";import {randomCredential,hashCredential,encryptSecret} from "@/lib/crypto";import {sendApproval} from "@/lib/discord";
+import {NextRequest} from "next/server";import {z} from "zod";import {createClient,createAdminClient} from "@/lib/supabase/server";import {randomCredential,hashCredential,encryptSecret} from "@/lib/crypto";import {sendApproval} from "@/lib/discord";import {enforceAuthRateLimit} from "@/lib/auth-rate-limit";
 const redirectUrl=z.string().url().max(2048).refine(v=>{try{const u=new URL(v);return u.protocol==="https:"||(u.protocol==="http:"&&(u.hostname==="localhost"||u.hostname==="127.0.0.1"))}catch{return false}});
 const schema=z.object({client_name:z.string().trim().min(2).max(80),developer_name:z.string().trim().min(2).max(80),website_url:z.string().url().max(2048).refine(v=>new URL(v).protocol==="https:"),scopes:z.array(z.enum(["events","atc-schedule"])).min(1).max(2),client_type:z.enum(["confidential","public"]),redirect_uris:z.array(redirectUrl).max(10).optional().default([])}).strict();
 export async function POST(req:NextRequest){
+ const throttled=await enforceAuthRateLimit(req,5);if(throttled)return throttled;
  const origin=req.headers.get("origin");if(!origin||origin!==req.nextUrl.origin)return Response.json({error:"Invalid request origin."},{status:403});
  const length=Number(req.headers.get("content-length")||0);if(length>16384)return Response.json({error:"Request body too large."},{status:413});
  const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)return Response.json({error:"Unauthorized"},{status:401});
