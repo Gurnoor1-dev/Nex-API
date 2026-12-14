@@ -1,4 +1,11 @@
 # NEX Design System
+## Reference systems
+- [emilkowalski/skills](https://github.com/emilkowalski/skills): purposeful interaction, measured motion and animation-performance guidance.
+- [taste-skill](https://github.com/Leonxlnx/taste-skill): adapted palette, Manrope/DM Mono typography and visual consistency checks.
+- [impeccable](https://github.com/pbakaus/impeccable): art direction, craft-floor constraints, accessibility, hardening and final critique.
+
+These are design references, not runtime dependencies. NEX uses a project-specific system rather than importing unrelated demo assets wholesale.
+
 ## Art direction
 A precise aviation-data network for developers. The interface pairs deep graphite surfaces with warm-white type, restrained signal-lime accents, thin technical rules and editorial typography. It should feel like a considered instrument for building community software, not a generic SaaS template.
 
