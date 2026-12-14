@@ -19,7 +19,7 @@ export async function POST(req:NextRequest){
   if(!c||c.status!=="approved"||c.client_type!=="confidential")return Response.json({error:"Invalid client credentials."},{status:401});
   const {data:s}=await db.from("oauth_client_secrets").select("secret_hash").eq("client_id",c.id).maybeSingle();
   if(!s||!matchesHash(s.secret_hash,hashCredential(b.client_secret)))return Response.json({error:"Invalid client credentials."},{status:401});
-  const scopes=(b.scope||c.scopes.join(" ")).split(/[ ,]+/).filter(Boolean);if(!scopes.length||scopes.some(x=>!(c.scopes as string[]).includes(x)))return Response.json({error:"Invalid scope."},{status:400});
+  const scopes=(b.scope||c.scopes.join(" ")).split(/[ ,]+/).filter(Boolean);if(!scopes.length||scopes.some((x:string)=>!(c.scopes as string[]).includes(x)))return Response.json({error:"Invalid scope."},{status:400});
   try{return Response.json(await issueToken(c.id,scopes),{headers:{"Cache-Control":"no-store","Pragma":"no-cache"}})}catch{return Response.json({error:"Token issuance failed."},{status:500});}
  }
  if(!b.code||!b.code_verifier||!b.redirect_uri)return Response.json({error:"Authorization code, verifier and redirect URI are required."},{status:400});
