@@ -1,0 +1,2 @@
+import "server-only";import {createAdminClient} from "@/lib/supabase/server";
+export async function recordApiRequest(input:{user_id:string;token_id:string;endpoint:string;method:string;status_code:number;started_at:number}){try{await createAdminClient().from("api_request_logs").insert({user_id:input.user_id,token_id:input.token_id,endpoint:input.endpoint,method:input.method,status_code:input.status_code,latency_ms:Math.max(0,Date.now()-input.started_at)});}catch{/* Request logging must never change API availability. */}}
