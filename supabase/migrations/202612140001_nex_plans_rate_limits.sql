@@ -26,7 +26,7 @@ alter table public.api_rate_limit_windows enable row level security;
 revoke all on public.api_rate_limit_windows from anon,authenticated;
 create or replace function public.consume_nex_api_request(p_token_id uuid,p_window_start timestamptz)
 returns table(allowed boolean,request_limit integer,used integer,plan text)
-language plpgsql security definer set search_path=''
+language plpgsql security invoker set search_path=''
 as $$
 declare v_owner uuid; v_pro boolean; v_count integer;
 begin
