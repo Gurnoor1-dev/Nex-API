@@ -2,15 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, BookOpen, CalendarDays, Code2, Command, Moon, PanelLeftClose, Sun, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpRight, BookOpen, CalendarDays, ChevronDown, ChevronUp, Code2, Command, Moon, PanelLeftClose, Sun, X } from "lucide-react";
 
 const links = [
   { label: "Overview", href: "/", icon: Command },
-  { label: "Documentation", href: "/docs", icon: BookOpen },
   { label: "Pricing", href: "/pricing", icon: Code2 },
   { label: "Sandbox", href: "/sandbox", icon: CalendarDays },
   { label: "Status", href: "/status", icon: PanelLeftClose },
   { label: "Changelog", href: "/changelog", icon: ArrowUpRight },
+];
+const docLinks = [
+  { label: "Overview", href: "/docs" },
+  { label: "Authorization", href: "/docs/authorization" },
+  { label: "Data types", href: "/docs/data-types" },
+  { label: "GET · Events", href: "/docs/events" },
+  { label: "GET · ATC schedule", href: "/docs/atc-schedule" },
+  { label: "POST · Add event", href: "/docs/add-event" },
 ];
 
 function applyTheme(dark: boolean) {
@@ -23,6 +30,7 @@ function applyTheme(dark: boolean) {
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
+  const [docsOpen, setDocsOpen] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -85,7 +93,19 @@ export function SiteHeader() {
       </div>
       <div className="sidebar-section-label">WORKSPACE</div>
       <nav className="sidebar-links">
-        {links.map(({label, href, icon: Icon}) => <Link href={href} key={href} onClick={() => setOpen(false)}>
+        {links.slice(0,1).map(({label, href, icon: Icon}) => <Link href={href} key={href} onClick={() => setOpen(false)}>
+          <Icon size={17} strokeWidth={1.7}/><span>{label}</span><ArrowUpRight className="sidebar-link-arrow" size={14}/>
+        </Link>)}
+        <div className="sidebar-doc-group">
+          <button className="sidebar-doc-toggle" type="button" onClick={() => setDocsOpen(v => !v)} aria-expanded={docsOpen} aria-controls="sidebar-doc-links">
+            <BookOpen size={17} strokeWidth={1.7}/><span>Documentation</span>
+            {docsOpen ? <ChevronUp className="sidebar-doc-chevron" size={15}/> : <ChevronDown className="sidebar-doc-chevron" size={15}/>}
+          </button>
+          <div id="sidebar-doc-links" className={"sidebar-doc-links" + (docsOpen ? " is-expanded" : "")} aria-hidden={!docsOpen}>
+            {docLinks.map(item => <Link href={item.href} key={item.href} onClick={() => setOpen(false)} tabIndex={docsOpen ? 0 : -1}>{item.label}</Link>)}
+          </div>
+        </div>
+        {links.slice(1).map(({label, href, icon: Icon}) => <Link href={href} key={href} onClick={() => setOpen(false)}>
           <Icon size={17} strokeWidth={1.7}/><span>{label}</span><ArrowUpRight className="sidebar-link-arrow" size={14}/>
         </Link>)}
       </nav>
