@@ -5,7 +5,7 @@ function validRedirect(uri:string){try{const u=new URL(uri);return u.protocol===
 export async function GET(req:NextRequest){
  const throttled=await enforceAuthRateLimit(req);if(throttled)return throttled;
  const p=req.nextUrl.searchParams,clientId=p.get("client_id")||"",uri=p.get("redirect_uri")||"",challenge=p.get("code_challenge")||"",state=p.get("state")||"",scope=(p.get("scope")||"").split(" ").filter(Boolean);
- if(p.get("response_type")!=="code"||p.get("code_challenge_method")!=="S256"||! /^[A-Za-z0-9_-]{43}$/.test(challenge)||state.length<16||state.length>256||!validRedirect(uri)||scope.length===0||scope.length>2)return Response.json({error:"Authorization Code with PKCE S256, state and an exact HTTPS redirect URI are required."},{status:400});
+ if(p.get("response_type")!=="code"||p.get("code_challenge_method")!=="S256"||! /^[A-Za-z0-9_-]{43}$/.test(challenge)||state.length<16||state.length>256||!validRedirect(uri)||scope.length===0||scope.length>3)return Response.json({error:"Authorization Code with PKCE S256, state and an exact HTTPS redirect URI are required."},{status:400});
  const {data:c}=await createAdminClient().from("oauth_clients").select("client_name,client_type,status,redirect_uris,scopes").eq("client_id",clientId).maybeSingle();
  if(!c||!validClient(c,uri,scope))return Response.json({error:"Invalid client, redirect URI or requested scope."},{status:400});
  const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)return NextResponse.redirect(new URL("/login?next="+encodeURIComponent(req.nextUrl.pathname+req.nextUrl.search),req.url));
