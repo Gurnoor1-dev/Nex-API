@@ -94,7 +94,7 @@ export async function GET(req:NextRequest){
     if(getError||!data.user?.email)throw new Error("The existing NEX account could not be loaded.");
     userEmail=data.user.email;
    }else{
-    const syntheticEmail="if-"+createHash("sha256").update(identity.sub).digest("hex")+"@identity.nex.invalid";
+    const syntheticEmail="if-"+createHash("sha256").update(claims.sub).digest("hex")+"@identity.nex.invalid";
     const {data,error}=await admin.auth.admin.createUser({
      email:syntheticEmail,email_confirm:true,password:randomBytes(48).toString("base64url"),
      user_metadata:{auth_provider:"infinite_flight",if_subject:claims.sub,if_user_id:ifUserId,if_username:ifUsername},
@@ -103,9 +103,9 @@ export async function GET(req:NextRequest){
     if(error||!data.user)throw new Error("Unable to create your NEX account.");
     userId=data.user.id;userEmail=data.user.email;
    }
-   const {error:linkError}=await admin.from("if_identities").insert({if_subject:identity.sub,user_id:userId,if_username:ifUsername});
+   const {error:linkError}=await admin.from("if_identities").insert({if_subject:claims.sub,user_id:userId,if_username:ifUsername});
    if(linkError){
-    const {data:race}=await admin.from("if_identities").select("user_id").eq("if_subject",identity.sub).maybeSingle();
+    const {data:race}=await admin.from("if_identities").select("user_id").eq("if_subject",claims.sub).maybeSingle();
     if(!race?.user_id)throw new Error("Unable to link your Infinite Flight account.");
     const racedUserId=String(race.user_id);
     userId=racedUserId;
@@ -119,7 +119,7 @@ export async function GET(req:NextRequest){
   const {error:profileError}=await admin.from("profiles").update({ifc_username:ifUsername,updated_at:new Date().toISOString()}).eq("id",userId);
   if(profileError)throw new Error("Unable to update the verified Infinite Flight profile.");
   const {data:authUser}=await admin.auth.admin.getUserById(userId);
-  const {error:metadataError}=await admin.auth.admin.updateUserById(userId,{user_metadata:{...(authUser.user?.user_metadata||{}),auth_provider:"infinite_flight",if_subject:identity.sub,if_username:ifUsername}});
+  const {error:metadataError}=await admin.auth.admin.updateUserById(userId,{user_metadata:{...(authUser.user?.user_metadata||{}),auth_provider:"infinite_flight",if_subject:claims.sub,if_username:ifUsername}});
   if(metadataError)throw new Error("Unable to update NEX account identity.");
 
   // Supabase issues the app session; no email is sent and users never enter email credentials.
@@ -131,7 +131,7 @@ export async function GET(req:NextRequest){
   if(sessionError)throw new Error("Unable to establish the NEX session.");
 
   const response=NextResponse.redirect(new URL(next,req.url));
-  for(const name of ["if_oauth_state","if_oauth_verifier","if_oauth_next"])response.cookies.delete(name);
+  for(const name of ["if_oauth_state","if_oauth_verifier","if_oauth_next","if_oauth_nonce"])response.cookies.delete(name);
   response.headers.set("Cache-Control","no-store");
   return response;
  }catch(error){
