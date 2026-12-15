@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpRight, BookOpen, CalendarDays, ChevronDown, ChevronUp, Code2, Command, Moon, PanelLeftClose, Sun, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, CalendarDays, ChevronDown, ChevronUp, Code2, Command, Moon, PanelLeftClose, Sun, X } from "lucide-react";
 
 const links = [
   { label: "Overview", href: "/", icon: Command },
