@@ -13,6 +13,7 @@ export async function GET(req:NextRequest){
  try{const parsed=new URL(redirectUri);if(parsed.protocol!=="https:")throw new Error("HTTPS required");registeredRedirect=parsed.toString();}
  catch{return NextResponse.redirect(new URL("/login?error=configuration",req.url));}
  const state=randomBytes(32).toString("base64url");
+ const nonce=randomBytes(32).toString("base64url");
  const verifier=randomBytes(48).toString("base64url");
  const challenge=createHash("sha256").update(verifier).digest("base64url");
  const requested=req.nextUrl.searchParams.get("next")||"/dashboard";
@@ -23,10 +24,12 @@ export async function GET(req:NextRequest){
  authorize.searchParams.set("redirect_uri",registeredRedirect);
  authorize.searchParams.set("scope","openid profile");
  authorize.searchParams.set("state",state);
+ authorize.searchParams.set("nonce",nonce);
  authorize.searchParams.set("code_challenge",challenge);
  authorize.searchParams.set("code_challenge_method","S256");
  const response=NextResponse.redirect(authorize);
  response.cookies.set("if_oauth_state",state,COOKIE_OPTIONS);
+ response.cookies.set("if_oauth_nonce",nonce,COOKIE_OPTIONS);
  response.cookies.set("if_oauth_verifier",verifier,COOKIE_OPTIONS);
  response.cookies.set("if_oauth_next",next,COOKIE_OPTIONS);
  return response;
