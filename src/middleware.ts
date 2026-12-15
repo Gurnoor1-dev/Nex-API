@@ -1,3 +1,4 @@
+import {createServerClient} from "@supabase/ssr";
 import {NextRequest,NextResponse} from "next/server";
 
 const CACHE_TTL=60_000;
@@ -37,11 +38,38 @@ export async function middleware(req:NextRequest){
  const isConfigured=!!origin&&configured.includes(origin);
  const isRegistered=!!origin&&!isConfigured&&(await getApprovedClientOrigins()).has(origin);
  const isAllowed=isConfigured||isRegistered;
+
  if(req.method==="OPTIONS"){
   if(!isAllowed)return new NextResponse(null,{status:403,headers:{"Vary":"Origin"}});
-  return new NextResponse(null,{status:204,headers:{"Access-Control-Allow-Origin":origin!,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Authorization, Content-Type","Access-Control-Max-Age":"600","Vary":"Origin"}});
+  return new NextResponse(null,{status:204,headers:{
+   "Access-Control-Allow-Origin":origin!,
+   "Access-Control-Allow-Methods":"GET, POST, OPTIONS",
+   "Access-Control-Allow-Headers":"Authorization, Content-Type",
+   "Access-Control-Max-Age":"600",
+   "Vary":"Origin",
+  }});
  }
- const response=NextResponse.next();
+
+ // Refresh the Supabase session on every page/API request so navigation never
+ // depends on a one-page in-memory login state.
+ let response=NextResponse.next({request:req});
+ const supabaseUrl=process.env.NEXT_PUBLIC_SUPABASE_URL;
+ const supabaseKey=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+ if(supabaseUrl&&supabaseKey){
+  const supabase=createServerClient(supabaseUrl,supabaseKey,{
+   cookieOptions:{path:"/",maxAge:60*60*24*365,sameSite:"lax",secure:true},
+   cookies:{
+    getAll(){return req.cookies.getAll();},
+    setAll(cookiesToSet){
+     cookiesToSet.forEach(({name,value})=>req.cookies.set(name,value));
+     response=NextResponse.next({request:req});
+     cookiesToSet.forEach(({name,value,options})=>response.cookies.set(name,value,options));
+    },
+   },
+  });
+  await supabase.auth.getUser();
+ }
+
  if(origin){
   response.headers.append("Vary","Origin");
   if(isAllowed){
@@ -52,4 +80,5 @@ export async function middleware(req:NextRequest){
  }
  return response;
 }
-export const config={matcher:["/v1/:path*","/oauth/token"]};
+
+export const config={matcher:["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"]};
