@@ -21,7 +21,7 @@ export default function Access(){
   <form className="form" onSubmit={submit}>
    <div className="field"><label>Client name</label><input required minLength={2} maxLength={80} value={name} onChange={e=>setName(e.target.value)}/></div>
    <div className="field"><label>Developer name</label><input required minLength={2} maxLength={80} value={developer} onChange={e=>setDeveloper(e.target.value)}/></div>
-   <div className="field"><label>Website URL</label><input required type="url" value={url} onChange={e=>setUrl(e.target.value)}/></div>
+   <div className="field"><label>Website URL</label><input required type="url" value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://your-website.com"/><small className="muted">This website origin is registered for browser API access automatically after your application is approved. You can use additional paths on the same domain.</small></div>
    <div className="field"><label>OAuth client type</label><select value={type} onChange={e=>setType(e.target.value)}><option value="confidential">Confidential — server side</option><option value="public">Public PKCE — browser / mobile / desktop</option></select></div>
    {type==="public"&&<div className="field"><label>Redirect URIs (one per line)</label><textarea required rows={3} value={redirects} onChange={e=>setRedirects(e.target.value)} placeholder="https://your-app.example/callback"/></div>}
    <div className="field"><label>API permissions</label>
