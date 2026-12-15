@@ -36,7 +36,6 @@ async function checkEndpoint(origin: string, method: "GET" | "POST", path: strin
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
     });
-    // A 401/403 means the deployed route and its auth guard responded to the probe.
     return response.status === 401 || response.status === 403 || response.status === 429
       ? "operational" as const
       : "unavailable" as const;
@@ -45,16 +44,35 @@ async function checkEndpoint(origin: string, method: "GET" | "POST", path: strin
   }
 }
 
+async function getStatusRecords() {
+  try {
+    const db = createAdminClient();
+    const now = new Date().toISOString();
+    const [incidents, maintenance] = await Promise.all([
+      db.from("status_incidents").select("id,title,description,impact,status,started_at,resolved_at").order("started_at", { ascending: false }).limit(12),
+      db.from("status_maintenance").select("id,title,description,starts_at,ends_at,status").in("status", ["scheduled","in_progress"]).gt("ends_at", now).order("starts_at", { ascending: true }).limit(12),
+    ]);
+    if (incidents.error || maintenance.error) return { ready: false, incidents: [], maintenance: [] };
+    return { ready: true, incidents: incidents.data || [], maintenance: maintenance.data || [] };
+  } catch {
+    return { ready: false, incidents: [], maintenance: [] };
+  }
+}
+
+function formatDate(value: string) {
+  return new Date(value).toLocaleString("en-GB", { timeZone: "UTC", dateStyle: "medium", timeStyle: "short" }) + " UTC";
+}
+
 export default async function Status() {
   const db = await checkDatabase();
   const requestHeaders = await headers();
   const host = requestHeaders.get("x-forwarded-host") || requestHeaders.get("host");
   const protocol = requestHeaders.get("x-forwarded-proto") || "https";
   const origin = host ? protocol + "://" + host : "https://nex.veyro-group.com";
-  const endpoints = await Promise.all(endpointRows.map(async (item) => ({
-    ...item,
-    status: await checkEndpoint(origin, item.method, item.path),
-  })));
+  const [endpoints, records] = await Promise.all([
+    Promise.all(endpointRows.map(async item => ({ ...item, status: await checkEndpoint(origin, item.method, item.path) }))),
+    getStatusRecords(),
+  ]);
   const allOperational = db.status === "operational" && endpoints.every(item => item.status === "operational");
   const overall = allOperational ? "Systems operational" : "Service disruption detected";
   return <>
@@ -87,10 +105,14 @@ export default async function Status() {
         </details>
       </section>
       <section className="status-grid">
-        <div className="status-section"><div className="eyebrow">INCIDENTS</div><h2>History of downtime</h2><div className="empty-status"><strong>No downtime history yet</strong><p>Historical incidents will appear here once continuous monitoring and incident recording are enabled. This page does not invent past incidents.</p></div></div>
-        <div className="status-section"><div className="eyebrow">SCHEDULED MAINTENANCE</div><h2>Upcoming downtimes</h2><div className="empty-status"><strong>No maintenance scheduled</strong><p>Planned maintenance windows will appear here when they are formally scheduled.</p></div></div>
+        <div className="status-section"><div className="eyebrow">INCIDENTS</div><h2>History of downtime</h2>
+          {!records.ready ? <div className="empty-status"><strong>Incident records not connected</strong><p>Apply the NEX status records migration to enable incident history.</p></div> : records.incidents.length===0 ? <div className="empty-status"><strong>No downtime incidents recorded</strong><p>Verified incidents will appear here after they are recorded by the NEX team.</p></div> : records.incidents.map((item:any)=><article className="status-record" key={item.id}><div className="status-record-top"><strong>{item.title}</strong><span className={"status-pill "+(item.status==="resolved"?"good":"bad")}>{item.status}</span></div><p>{item.description}</p><small>{item.impact.toUpperCase()} · Started {formatDate(item.started_at)}{item.resolved_at?" · Resolved "+formatDate(item.resolved_at):""}</small></article>)}
+        </div>
+        <div className="status-section"><div className="eyebrow">SCHEDULED MAINTENANCE</div><h2>Upcoming downtimes</h2>
+          {!records.ready ? <div className="empty-status"><strong>Maintenance records not connected</strong><p>Apply the NEX status records migration to publish maintenance windows.</p></div> : records.maintenance.length===0 ? <div className="empty-status"><strong>No maintenance scheduled</strong><p>Planned maintenance windows will appear here when they are formally scheduled.</p></div> : records.maintenance.map((item:any)=><article className="status-record" key={item.id}><div className="status-record-top"><strong>{item.title}</strong><span className="status-pill neutral">{item.status.replace("_"," ")}</span></div><p>{item.description}</p><small>{formatDate(item.starts_at)} – {formatDate(item.ends_at)}</small></article>)}
+        </div>
       </section>
-      <p className="status-footnote">Database check latency: {db.latency===null?"Unavailable":db.latency+" ms"}. This is a single live sample, not a historical uptime or latency metric.</p>
+      <p className="status-footnote">Database check latency: {db.latency===null?"Unavailable":db.latency+" ms"}. This is a single live sample, not a historical uptime or latency metric. Incident and maintenance records are administrator-managed.</p>
     </main>
     <SiteFooter/>
   </>;
