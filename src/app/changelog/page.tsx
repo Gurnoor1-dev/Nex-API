@@ -1,2 +1,24 @@
-import {SiteHeader} from "@/components/site-header";import {SiteFooter} from "@/components/site-footer";
-export default function Changelog(){return <><SiteHeader/><main className="wrap"><section className="page-hero"><div className="eyebrow">WHAT&apos;S NEW</div><h1>Built in the open.<br/><em>Moving forward.</em></h1><p>Version history and planned improvements. Planned items are not yet available.</p></section><section className="content-section"><article className="surface"><div className="eyebrow">1.0.0 · 14 DECEMBER 2026</div><h2>NEX platform foundation</h2><ul className="muted"><li>Community Events and IFATC Schedule API resources.</li><li>OAuth authorization with confidential clients and public PKCE.</li><li>Developer portal, scoped credentials and Discord approvals.</li><li>Administrative event and ATC schedule management.</li></ul></article><article className="surface"><div className="eyebrow">UP NEXT · PLANNED</div><h2>Developer platform expansion</h2><ul className="muted"><li>Usage analytics and request history.</li><li>Verified Pro subscriptions and plan-aware limits.</li><li>Webhook delivery and official SDK examples.</li></ul></article></section></main><SiteFooter/></>}
+import Link from "next/link";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+
+export default function Changelog() {
+  return <>
+    <SiteHeader/>
+    <main className="wrap">
+      <section className="page-hero">
+        <div className="eyebrow">WHAT&apos;S NEW</div>
+        <h1>We just <em>launched.</em></h1>
+        <p>We&apos;re just getting started. Keep an eye on this page or our Discord for the next NEX updates.</p>
+      </section>
+      <section className="content-section">
+        <article className="surface launch-note">
+          <div className="eyebrow">NEX · DEVELOPER PLATFORM</div>
+          <h2>We just launched!</h2>
+          <p className="muted">Keep an eye on this page or our <Link href="https://discord.gg/ygDwgCdm7z" target="_blank" rel="noreferrer" className="inline-link">Discord</Link> for our next updates.</p>
+        </article>
+      </section>
+    </main>
+    <SiteFooter/>
+  </>;
+}
