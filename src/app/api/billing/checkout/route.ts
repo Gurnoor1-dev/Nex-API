@@ -1,8 +1,8 @@
-import {NextRequest} from "next/server";import {createClient} from "@/lib/supabase/server";
+import {NextRequest} from "next/server";import {createClient} from "@/lib/supabase/server";import {isInfiniteFlightUser} from "@/lib/auth";
 export async function POST(req:NextRequest){
  const origin=req.headers.get("origin");const appUrl=process.env.NEXT_PUBLIC_APP_URL;
  if(!appUrl||origin!==new URL(appUrl).origin)return Response.json({error:"Invalid request origin."},{status:403});
- const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return Response.json({error:"Authentication required."},{status:401});
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return Response.json({error:"Authentication required."},{status:401});if(!(await isInfiniteFlightUser(user.id)))return Response.json({error:"Infinite Flight sign-in is required."},{status:403});
  const secret=process.env.STRIPE_SECRET_KEY,price=process.env.STRIPE_PRICE_ID;if(!secret||!price)return Response.json({error:"Billing is not configured yet."},{status:503});
  const priceResponse=await fetch("https://api.stripe.com/v1/prices/"+encodeURIComponent(price),{headers:{Authorization:"Bearer "+secret},signal:AbortSignal.timeout(8000),cache:"no-store"});
  if(!priceResponse.ok)return Response.json({error:"Configured subscription price could not be verified."},{status:503});

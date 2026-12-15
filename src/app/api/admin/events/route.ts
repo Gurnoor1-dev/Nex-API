@@ -1,5 +1,5 @@
-import {NextRequest} from "next/server";import {z} from "zod";import {createClient,createAdminClient} from "@/lib/supabase/server";import {isSameOrigin} from "@/lib/csrf";
-async function admin(){const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)return null;const db=createAdminClient();const {data:p}=await db.from("profiles").select("is_admin").eq("id",user.id).maybeSingle();return p?.is_admin?{user,db}:null;}
+import {NextRequest} from "next/server";import {z} from "zod";import {createClient,createAdminClient} from "@/lib/supabase/server";import {isSameOrigin} from "@/lib/csrf";import {isInfiniteFlightUser} from "@/lib/auth";
+async function admin(){const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user||!(await isInfiniteFlightUser(user.id)))return null;const db=createAdminClient();const {data:p}=await db.from("profiles").select("is_admin").eq("id",user.id).maybeSingle();return p?.is_admin?{user,db}:null;}
 const time=z.string().min(10).max(64).refine(v=>Number.isFinite(Date.parse(v)));
 const link=z.string().url().max(2048).or(z.literal("")).nullable().optional();
 const fields={event_name:z.string().trim().min(2).max(180),event_description:z.string().max(4000).optional().default(""),event_ifc_link:link,event_image_link:link,event_start_time:time,event_end_time:time};

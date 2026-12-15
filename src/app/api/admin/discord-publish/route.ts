@@ -1,11 +1,11 @@
-import {NextRequest} from "next/server";import {z} from "zod";import {createClient,createAdminClient} from "@/lib/supabase/server";import {discordRequest} from "@/lib/discord";import {isSameOrigin} from "@/lib/csrf";
+import {NextRequest} from "next/server";import {z} from "zod";import {createClient,createAdminClient} from "@/lib/supabase/server";import {isInfiniteFlightUser} from "@/lib/auth";import {discordRequest} from "@/lib/discord";import {isSameOrigin} from "@/lib/csrf";
 type ScheduleRow={schedule_date:string;departure_airport:string|null;arrival_airport:string|null;featured_airports:string[]|null;notes:string|null};
 type EventRow={id:string;event_name:string;event_description:string|null;event_start_time:string;event_end_time:string};
 const schema=z.object({kind:z.enum(["events","atc"]),month:z.string().regex(/^\d{4}-\d{2}$/)}).strict();
 export async function POST(req:NextRequest){
  if(!isSameOrigin(req))return Response.json({error:"Invalid request origin."},{status:403});
  if(Number(req.headers.get("content-length")||0)>8192)return Response.json({error:"Request body too large."},{status:413});
- const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)return Response.json({error:"Unauthorized"},{status:401});
+ const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)return Response.json({error:"Unauthorized"},{status:401});if(!(await isInfiniteFlightUser(user.id)))return Response.json({error:"Infinite Flight sign-in is required."},{status:403});
  const db=createAdminClient();const {data:p}=await db.from("profiles").select("is_admin").eq("id",user.id).maybeSingle();if(!p?.is_admin)return Response.json({error:"Forbidden"},{status:403});
  const parsed=schema.safeParse(await req.json().catch(()=>null));if(!parsed.success)return Response.json({error:"Provide kind=events|atc and month=YYYY-MM."},{status:400});
  const {kind,month}=parsed.data,start=month+"-01",date=new Date(start+"T00:00:00Z");if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,7)!==month)return Response.json({error:"Invalid calendar month."},{status:400});date.setUTCMonth(date.getUTCMonth()+1);const end=date.toISOString().slice(0,10);
