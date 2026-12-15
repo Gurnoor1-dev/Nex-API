@@ -34,7 +34,8 @@ export default function DataTypes() {
       <article className="surface"><h2>Enumerated values</h2>
         <div className="enum-block"><strong>OAuth client type</strong><code>confidential · public</code><p className="muted">Confidential clients authenticate on a trusted server. Public clients use PKCE.</p></div>
         <div className="enum-block"><strong>OAuth client status</strong><code>pending · approved · rejected · revoked</code><p className="muted">Only approved clients can authorize and use API tokens.</p></div>
-        <div className="enum-block"><strong>Approval request status</strong><code>pending · approved · rejected</code><p className="muted">A client registration is held for review until an administrator responds.</p></div>\n        <div className="enum-block"><strong>Subscription status</strong><code>inactive · trialing · active · past_due · canceled · unpaid</code><p className="muted">Only an active subscription with a valid billing period is treated as Pro by rate limiting.</p></div>
+        <div className="enum-block"><strong>Approval request status</strong><code>pending · approved · rejected</code><p className="muted">A client registration is held for review until an administrator responds.</p></div>
+        <div className="enum-block"><strong>Subscription status</strong><code>inactive · trialing · active · past_due · canceled · unpaid</code><p className="muted">Only an active subscription with a valid billing period is treated as Pro by rate limiting.</p></div>
         <div className="enum-block"><strong>HTTP methods in request logs</strong><code>GET · POST · PUT · PATCH · DELETE</code></div>
         <div className="enum-block"><strong>API scopes</strong><code>events · atc-schedule · events:write</code><p className="muted">events:write is an endpoint-specific restricted permission, not automatically granted when a client is approved for read access.</p></div>
       </article>
