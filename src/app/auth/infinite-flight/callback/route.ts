@@ -2,12 +2,13 @@ import {createHash,timingSafeEqual,randomBytes} from "node:crypto";
 import {NextRequest,NextResponse} from "next/server";
 import {createClient,createAdminClient} from "@/lib/supabase/server";
 
-type TokenResponse={access_token?:string;token_type?:string;expires_in?:number;error?:string};
-type UserInfo={sub?:string;preferred_username?:string;username?:string;name?:string;nickname?:string};
+type TokenResponse={access_token?:string;id_token?:string;token_type?:string;expires_in?:number;error?:string};
+type IdTokenClaims={iss?:string;aud?:string|string[];exp?:number;iat?:number;nonce?:string;sub?:string;usi?:string;user_id?:string;userId?:string;username?:string;preferred_username?:string;discourse_username?:string;name?:string;us?:string;nickname?:string};
+type UserGradeResponse={errorCode?:number;result?:{userId?:string;discourseUsername?:string|null}};
 
 function redirectToLogin(req:NextRequest,error:string){
  const response=NextResponse.redirect(new URL("/login?error="+encodeURIComponent(error),req.url));
- for(const name of ["if_oauth_state","if_oauth_verifier","if_oauth_next"])response.cookies.delete(name);
+ for(const name of ["if_oauth_state","if_oauth_verifier","if_oauth_next","if_oauth_nonce"])response.cookies.delete(name);
  return response;
 }
 
@@ -16,11 +17,12 @@ export async function GET(req:NextRequest){
  const returnedState=req.nextUrl.searchParams.get("state")||"";
  const storedState=req.cookies.get("if_oauth_state")?.value||"";
  const verifier=req.cookies.get("if_oauth_verifier")?.value;
+ const storedNonce=req.cookies.get("if_oauth_nonce")?.value;
  const nextValue=req.cookies.get("if_oauth_next")?.value||"/dashboard";
  const next=nextValue.startsWith("/")&&!nextValue.startsWith("//")?nextValue:"/dashboard";
  const providerError=req.nextUrl.searchParams.get("error");
  if(providerError)return redirectToLogin(req,providerError==="access_denied"?"access_denied":"oauth_callback");
- if(!code||!storedState||!verifier||!returnedState)return redirectToLogin(req,"oauth_callback");
+ if(!code||!storedState||!verifier||!storedNonce||!returnedState)return redirectToLogin(req,"oauth_callback");
  const a=Buffer.from(returnedState),b=Buffer.from(storedState);
  if(a.length!==b.length||!timingSafeEqual(a,b))return redirectToLogin(req,"oauth_callback");
 
@@ -34,23 +36,44 @@ export async function GET(req:NextRequest){
    cache:"no-store",signal:AbortSignal.timeout(10000),
   });
   const tokens=await tokenResponse.json() as TokenResponse;
-  if(!tokenResponse.ok||!tokens.access_token)throw new Error("Infinite Flight token exchange failed.");
+  if(!tokenResponse.ok||!tokens.access_token||!tokens.id_token)throw new Error("Infinite Flight did not return the required sign-in tokens.");
 
-  const discoveryResponse=await fetch("https://auth.infiniteflight.com/.well-known/openid-configuration",{cache:"no-store",signal:AbortSignal.timeout(8000)});
-  if(!discoveryResponse.ok)throw new Error("Infinite Flight identity discovery failed.");
-  const discovery=await discoveryResponse.json() as {userinfo_endpoint?:string};
-  if(!discovery.userinfo_endpoint)throw new Error("Infinite Flight userinfo endpoint is unavailable.");
-  const userInfoUrl=new URL(discovery.userinfo_endpoint);
-  if(userInfoUrl.protocol!=="https:"||(userInfoUrl.hostname!=="infiniteflight.com"&&!userInfoUrl.hostname.endsWith(".infiniteflight.com")))throw new Error("Invalid identity endpoint.");
-  const userResponse=await fetch(userInfoUrl,{headers:{Authorization:"Bearer "+tokens.access_token,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)});
-  if(!userResponse.ok)throw new Error("Infinite Flight identity verification failed.");
-  const identity=await userResponse.json() as UserInfo;
-  if(!identity.sub||typeof identity.sub!=="string"||identity.sub.length>255)throw new Error("Infinite Flight did not return a stable account identifier.");
-  const ifUsername=(identity.preferred_username||identity.username||identity.nickname||identity.name||"").trim().slice(0,80);
+  // Infinite Flight's official API Playground reads the signed-in profile from the ID-token claims.
+  // No OIDC discovery or undocumented UserInfo endpoint is used.
+  const idTokenParts=tokens.id_token.split(".");
+  if(idTokenParts.length!==3)throw new Error("Infinite Flight returned an invalid ID token.");
+  let claims:IdTokenClaims;
+  try{claims=JSON.parse(Buffer.from(idTokenParts[1],"base64url").toString("utf8")) as IdTokenClaims;}
+  catch{throw new Error("Infinite Flight returned an unreadable ID token.");}
+  const audience=Array.isArray(claims.aud)?claims.aud:[claims.aud];
+  const now=Math.floor(Date.now()/1000);
+  if(claims.iss!=="https://auth.infiniteflight.com/"||!audience.includes(clientId)||
+     typeof claims.exp!=="number"||claims.exp<=now||
+     typeof claims.iat!=="number"||claims.iat>now+60||
+     claims.nonce!==storedNonce||typeof claims.sub!=="string"||!claims.sub||
+     claims.sub.length>255)throw new Error("Infinite Flight ID-token validation failed.");
+
+  const ifUserId=claims.usi||claims.user_id||claims.userId||claims.sub;
+  if(typeof ifUserId!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(ifUserId))
+   throw new Error("Infinite Flight did not provide a valid user ID.");
+
+  // Confirm the claimed account through the authenticated PublicApi v3 user-grade endpoint.
+  const profileResponse=await fetch("https://api.infiniteflight.com/public/v3/users/"+encodeURIComponent(ifUserId),{
+   headers:{Authorization:"Bearer "+tokens.access_token,Accept:"application/json"},
+   cache:"no-store",signal:AbortSignal.timeout(8000),
+  });
+  if(!profileResponse.ok)throw new Error("Infinite Flight account verification failed.");
+  const profile=await profileResponse.json() as UserGradeResponse;
+  if(profile.errorCode!==0||!profile.result?.userId||
+     profile.result.userId.toLowerCase()!==ifUserId.toLowerCase())
+   throw new Error("Infinite Flight account verification failed.");
+
+  const ifUsername=(claims.preferred_username||claims.username||claims.discourse_username||
+    claims.us||claims.name||profile.result.discourseUsername||"").trim().slice(0,80);
   if(!ifUsername)throw new Error("Infinite Flight did not return a profile username.");
 
   const admin=createAdminClient();
-  const {data:linked,error:linkedError}=await admin.from("if_identities").select("user_id").eq("if_subject",identity.sub).maybeSingle();
+  const {data:linked,error:linkedError}=await admin.from("if_identities").select("user_id").eq("if_subject",claims.sub).maybeSingle();
   if(linkedError)throw new Error("Unable to look up the Infinite Flight account link.");
   let userId=linked?.user_id as string|undefined;
   let userEmail:string|undefined;
@@ -74,7 +97,7 @@ export async function GET(req:NextRequest){
     const syntheticEmail="if-"+createHash("sha256").update(identity.sub).digest("hex")+"@identity.nex.invalid";
     const {data,error}=await admin.auth.admin.createUser({
      email:syntheticEmail,email_confirm:true,password:randomBytes(48).toString("base64url"),
-     user_metadata:{auth_provider:"infinite_flight",if_subject:identity.sub,if_username:ifUsername},
+     user_metadata:{auth_provider:"infinite_flight",if_subject:claims.sub,if_user_id:ifUserId,if_username:ifUsername},
      app_metadata:{provider:"infinite_flight",providers:["infinite_flight"]},
     });
     if(error||!data.user)throw new Error("Unable to create your NEX account.");
