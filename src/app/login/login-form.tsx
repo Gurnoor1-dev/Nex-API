@@ -1,29 +1,23 @@
 "use client";
 import Link from "next/link";
-import {useState} from "react";
-import {useRouter,useSearchParams} from "next/navigation";
-import {createClient} from "@/lib/supabase/browser";
+import {useSearchParams} from "next/navigation";
+
 export default function LoginForm(){
- const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[msg,setMsg]=useState(""),[busy,setBusy]=useState(false);
- const router=useRouter(),search=useSearchParams(),db=createClient();
- async function submit(e:React.FormEvent){
-  e.preventDefault();setBusy(true);setMsg("");
-  try{const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;const next=search.get("next")||"/dashboard";router.push(next.startsWith("/")&&!next.startsWith("//")?next:"/dashboard");router.refresh();}
-  catch(error){setMsg(error instanceof Error?error.message:"Unable to sign in.");}finally{setBusy(false);}
- }
+ const search=useSearchParams();
+ const requested=search.get("next")||"/dashboard";
+ const next=requested.startsWith("/")&&!requested.startsWith("//")?requested:"/dashboard";
+ const error=search.get("error");
+ const message=error==="access_denied"?"Infinite Flight authorization was cancelled.":error==="oauth_callback"?"Infinite Flight sign-in could not be completed. Please try again.":error?"Infinite Flight sign-in failed. Please try again.":null;
  return <main className="auth"><div className="authcard">
   <Link className="brand-glyph auth-logo" href="/" aria-label="NEX home"><img src="/images/nex-square.png" alt="NEX"/></Link>
   <section style={{marginTop:28}}><div className="eyebrow">DEVELOPER PORTAL</div><h1 style={{fontSize:36,margin:"20px 0 10px"}}>Welcome to NEX.</h1>
-   <p className="muted">Sign in with your Infinite Flight account or use your existing email credentials.</p>
-   <a className="btn primary if-login-button" href="/auth/infinite-flight"><span className="if-mark">IF</span> Continue with Infinite Flight <span aria-hidden="true">↗</span></a>
-   <div className="auth-separator"><span>OR SIGN IN WITH EMAIL</span></div>
-   <form className="form" onSubmit={submit}>
-    <div className="field"><label htmlFor="email">Email address</label><input id="email" required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></div>
-    <div className="field"><label htmlFor="password">Password</label><input id="password" required type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Your password"/></div>
-    <button className="btn" disabled={busy}>{busy?"Signing in…":"Sign in with email"}</button>
-   </form>
-   {msg&&<p className="auth-message" role="alert">{msg}</p>}
-   <p className="auth-footnote">New to NEX? Sign in with Infinite Flight to get started.</p>
+   <p className="muted">Use your Infinite Flight account to access the NEX developer platform.</p>
+   <a className="btn primary if-login-button" href={"/auth/infinite-flight?next="+encodeURIComponent(next)}>
+    <span aria-hidden="true" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:30,height:30,background:"#111",borderRadius:7,padding:5,flexShrink:0}}><img src="https://webcdn.infiniteflight.com/static/svgs/logo_white.svg" alt="" style={{width:"100%",height:"100%",objectFit:"contain"}}/></span>
+    Continue with Infinite Flight <span aria-hidden="true">↗</span>
+   </a>
+   {message&&<p className="auth-message" role="alert">{message}</p>}
+   <p className="auth-footnote">New to NEX? Your developer account is created automatically after your first Infinite Flight sign-in.</p>
   </section>
  </div></main>;
 }

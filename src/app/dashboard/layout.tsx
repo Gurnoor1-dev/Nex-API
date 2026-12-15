@@ -5,6 +5,7 @@ import { ThemeToggle } from "@/components/site-header";
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const userProfile = await profile(user.id);
+  const accountLabel = String(user.user_metadata?.if_username || userProfile?.ifc_username || "Infinite Flight account");
   return (
     <div className="wrap">
       <header className="dashboard-header">
@@ -13,7 +14,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
           <span>NEX</span><small>/ DEVELOPER</small>
         </Link>
         <div style={{display:"flex",alignItems:"center",gap:14}}>
-          <span className="muted">{user.email}</span>
+          <span className="muted">{accountLabel}</span>
           <ThemeToggle/>
         </div>
       </header>
