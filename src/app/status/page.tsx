@@ -1,6 +1,7 @@
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { createAdminClient } from "@/lib/supabase/server";
+import { headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -65,11 +66,11 @@ export default async function Status() {
         <div className="status-section-heading"><div><div className="eyebrow">API REFERENCE</div><h2>Endpoint status</h2><p>Expand an endpoint to see its method, purpose and access requirements.</p></div></div>
         <details className="endpoint-dropdown" open>
           <summary><span>API endpoints</span><span className="endpoint-count">3 routes</span></summary>
-          {endpointRows.map((item) => <div className="endpoint-row" key={item.method + item.path}>
+          {endpoints.map((item) => <div className="endpoint-row" key={item.method + item.path}>
             <div className="endpoint-route"><b className={item.method === "POST" ? "post" : "get"}>{item.method}</b><code>{item.path}</code><span>{item.detail}</span></div>
-            <span className={"status-pill " + (db.status === "operational" ? "good" : "bad")}>{db.status === "operational" ? "Route configured" : "Check unavailable"}</span>
+            <span className={"status-pill " + (item.status === "operational" ? "good" : "bad")}>{item.status === "operational" ? "Operational" : "Unavailable"}</span>
           </div>)}
-          <p className="status-footnote">Route status is based on deployment configuration and the live database dependency check. It does not guarantee every authenticated request will succeed.</p>
+          <p className="status-footnote">Each route is probed without credentials. A 401/403 response confirms the route and its authorization guard are responding; the database is checked separately. Authenticated business logic is not fully exercised by this probe.</p>
         </details>
       </section>
 
