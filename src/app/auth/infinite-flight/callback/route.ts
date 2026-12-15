@@ -41,7 +41,7 @@ export async function GET(req:NextRequest){
   const discovery=await discoveryResponse.json() as {userinfo_endpoint?:string};
   if(!discovery.userinfo_endpoint)throw new Error("Infinite Flight userinfo endpoint is unavailable.");
   const userInfoUrl=new URL(discovery.userinfo_endpoint);
-  if(userInfoUrl.protocol!=="https:"||!userInfoUrl.hostname.endsWith("infiniteflight.com"))throw new Error("Invalid identity endpoint.");
+  if(userInfoUrl.protocol!=="https:"||(userInfoUrl.hostname!=="infiniteflight.com"&&!userInfoUrl.hostname.endsWith(".infiniteflight.com")))throw new Error("Invalid identity endpoint.");
   const userResponse=await fetch(userInfoUrl,{headers:{Authorization:"Bearer "+tokens.access_token,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)});
   if(!userResponse.ok)throw new Error("Infinite Flight identity verification failed.");
   const identity=await userResponse.json() as UserInfo;
@@ -65,8 +65,9 @@ export async function GET(req:NextRequest){
    if(error)throw new Error("Unable to match the existing NEX developer account.");
    if(matches&&matches.length>1)throw new Error("This Infinite Flight username matches multiple NEX accounts. Contact NEX support.");
    if(matches&&matches.length===1){
-    userId=matches[0].id;
-    const {data,error:getError}=await admin.auth.admin.getUserById(userId);
+    const matchedUserId=String(matches[0].id);
+    userId=matchedUserId;
+    const {data,error:getError}=await admin.auth.admin.getUserById(matchedUserId);
     if(getError||!data.user?.email)throw new Error("The existing NEX account could not be loaded.");
     userEmail=data.user.email;
    }else{
@@ -83,8 +84,9 @@ export async function GET(req:NextRequest){
    if(linkError){
     const {data:race}=await admin.from("if_identities").select("user_id").eq("if_subject",identity.sub).maybeSingle();
     if(!race?.user_id)throw new Error("Unable to link your Infinite Flight account.");
-    userId=race.user_id;
-    const {data:getUser,error:getError}=await admin.auth.admin.getUserById(userId);
+    const racedUserId=String(race.user_id);
+    userId=racedUserId;
+    const {data:getUser,error:getError}=await admin.auth.admin.getUserById(racedUserId);
     if(getError||!getUser.user?.email)throw new Error("The linked NEX account could not be loaded.");
     userEmail=getUser.user.email;
    }
