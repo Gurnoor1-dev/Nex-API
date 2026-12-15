@@ -13,16 +13,31 @@ const links = [
   { label: "Changelog", href: "/changelog", icon: ArrowUpRight },
 ];
 
+function applyTheme(dark: boolean) {
+  const root = document.documentElement;
+  root.classList.toggle("dark", dark);
+  root.dataset.theme = dark ? "dark" : "light";
+  try { window.localStorage.setItem("veyro-theme", dark ? "dark" : "light"); } catch {}
+}
+
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("nex-theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const next = saved ? saved === "dark" : prefersDark;
-    setDark(next);
-    document.documentElement.dataset.theme = next ? "dark" : "light";
+    const root = document.documentElement;
+    const initial = root.dataset.theme === "dark" || root.classList.contains("dark");
+    setDark(initial);
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onSystemChange = (event: MediaQueryListEvent) => {
+      if (!window.localStorage.getItem("veyro-theme")) {
+        root.classList.toggle("dark", event.matches);
+        root.dataset.theme = event.matches ? "dark" : "light";
+        setDark(event.matches);
+      }
+    };
+    media.addEventListener?.("change", onSystemChange);
+    return () => media.removeEventListener?.("change", onSystemChange);
   }, []);
 
   useEffect(() => {
@@ -41,12 +56,11 @@ export function SiteHeader() {
   function toggleTheme() {
     const next = !dark;
     setDark(next);
-    document.documentElement.dataset.theme = next ? "dark" : "light";
-    window.localStorage.setItem("nex-theme", next ? "dark" : "light");
+    applyTheme(next);
   }
 
   return <>
-    <header className="site-header wrap nex-header">
+    <header className="site-header nex-header">
       <Link className="brand-glyph header-logo" href="/" aria-label="NEX home">
         <img src="/images/nex-square.png" alt="NEX"/>
       </Link>
@@ -60,7 +74,6 @@ export function SiteHeader() {
         </button>
       </div>
     </header>
-
     <div className={"sidebar-backdrop" + (open ? " is-visible" : "")} onClick={() => setOpen(false)} aria-hidden="true"/>
     <aside className={"nex-sidebar" + (open ? " is-open" : "")} aria-label="Main navigation" aria-hidden={!open}>
       <div className="sidebar-top">
@@ -87,4 +100,17 @@ export function SiteHeader() {
       </div>
     </aside>
   </>;
+}
+
+export function ThemeToggle() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => setDark(document.documentElement.dataset.theme === "dark" || document.documentElement.classList.contains("dark")), []);
+  function toggle() {
+    const next = !dark;
+    setDark(next);
+    applyTheme(next);
+  }
+  return <button className="theme-toggle" type="button" onClick={toggle} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} title={dark ? "Light theme" : "Dark theme"}>
+    {dark ? <Sun size={16}/> : <Moon size={16}/>}
+  </button>;
 }

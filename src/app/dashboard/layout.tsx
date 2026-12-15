@@ -1,17 +1,21 @@
 import Link from "next/link";
-import {requireUser, profile} from "@/lib/auth";
+import { requireUser, profile } from "@/lib/auth";
+import { ThemeToggle } from "@/components/site-header";
 
-export default async function Layout({children}:{children:React.ReactNode}) {
+export default async function Layout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const userProfile = await profile(user.id);
   return (
     <div className="wrap">
-      <header className="site-header">
+      <header className="dashboard-header">
         <Link className="wordmark" href="/" aria-label="NEX home">
-          <span className="brand-glyph"><img src="/images/nex-square.png" alt="" /></span>
+          <span className="brand-glyph"><img src="/images/nex-square.png" alt=""/></span>
           <span>NEX</span><small>/ DEVELOPER</small>
         </Link>
-        <span className="muted">{user.email}</span>
+        <div style={{display:"flex",alignItems:"center",gap:14}}>
+          <span className="muted">{user.email}</span>
+          <ThemeToggle/>
+        </div>
       </header>
       <div className="dash">
         <aside className="side" aria-label="Developer dashboard">
@@ -24,7 +28,7 @@ export default async function Layout({children}:{children:React.ReactNode}) {
         </aside>
         <main>{children}</main>
       </div>
-      <footer className="dashboard-footer">© VEYRO · NEX API</footer>
+      <footer className="dashboard-footer">© VEYRO · NEX API · nex.veyro-group.com/v1</footer>
     </div>
   );
 }
