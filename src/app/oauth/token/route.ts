@@ -26,7 +26,8 @@ export async function POST(req:NextRequest){
  const {data:c}=await db.from("oauth_clients").select("id,status,client_type,redirect_uris,event_write_approved").eq("client_id",b.client_id).maybeSingle();
  if(!c||c.status!=="approved"||c.client_type!=="public"||!(c.redirect_uris as string[]).includes(b.redirect_uri))return Response.json({error:"Invalid public client or redirect URI."},{status:401});
  const {data:row}=await db.from("oauth_codes").select("*").eq("code_hash",hashCredential(b.code)).eq("client_id",c.id).eq("redirect_uri",b.redirect_uri).is("consumed_at",null).gt("expires_at",new Date().toISOString()).maybeSingle();
- if(!row)return Response.json({error:"Authorization code is invalid, expired or consumed."},{status:400});\n if((row.scopes as string[]).includes("events:write")&&!c.event_write_approved)return Response.json({error:"The requested endpoint permission is no longer approved."},{status:403});
+ if(!row)return Response.json({error:"Authorization code is invalid, expired or consumed."},{status:400});
+ if((row.scopes as string[]).includes("events:write")&&!c.event_write_approved)return Response.json({error:"The requested endpoint permission is no longer approved."},{status:403});
  const computed=createHash("sha256").update(b.code_verifier).digest("base64url");if(computed!==row.code_challenge)return Response.json({error:"PKCE verification failed."},{status:400});
  const {data:consumed}=await db.from("oauth_codes").update({consumed_at:new Date().toISOString()}).eq("id",row.id).is("consumed_at",null).select("id").maybeSingle();
  if(!consumed)return Response.json({error:"Authorization code has already been used."},{status:400});
