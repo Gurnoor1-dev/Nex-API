@@ -135,7 +135,7 @@ export async function GET(req:NextRequest){
   });
   const {error:sessionError}=await supabase.auth.verifyOtp({token_hash:tokenHash,type:"magiclink"});
   if(sessionError)throw new Error("Unable to establish the NEX session.");
-  for(const name of ["if_oauth_state","if_oauth_verifier","if_oauth_next","if_oauth_nonce"])response.cookies.delete(name);
+  for(const name of ["if_oauth_state","if_oauth_verifier","if_oauth_next","if_oauth_nonce"])response.cookies.set(name,"",{path:"/auth/infinite-flight",maxAge:0,httpOnly:true,secure:true,sameSite:"lax"});
   return response;
  }catch(error){
   console.error("Infinite Flight OAuth callback failed:",error instanceof Error?error.message:"unknown error");
