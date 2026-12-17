@@ -9,7 +9,7 @@ type UserGradeResponse={errorCode?:number;result?:{userId?:string;discourseUsern
 
 function redirectToLogin(req:NextRequest,error:string){
  const response=NextResponse.redirect(new URL("/login?error="+encodeURIComponent(error),req.url));
- for(const name of ["if_oauth_state","if_oauth_verifier","if_oauth_next","if_oauth_nonce"])response.cookies.delete(name);
+ for(const name of ["if_oauth_state","if_oauth_verifier","if_oauth_next","if_oauth_nonce"])response.cookies.set(name,"",{path:"/auth/infinite-flight",maxAge:0,httpOnly:true,secure:true,sameSite:"lax"});
  return response;
 }
 
