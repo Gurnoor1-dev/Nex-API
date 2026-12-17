@@ -98,18 +98,18 @@ export async function GET(req:NextRequest){
   if(!userId||!userEmail)throw new Error("NEX account setup was incomplete.");
 
   // Upsert by the stable Infinite Flight UUID. If the subject changed, update the legacy subject key.
-  if(byIfId?.if_subject!==claims.sub){
-   const {error:identityError}=await admin.from("if_identities").upsert(
-    {if_subject:claims.sub,if_user_id:ifUserId,user_id:userId,if_username:ifUsername,updated_at:new Date().toISOString()},
-    {onConflict:"if_user_id"}
-   );
+  if(byIfId){
+   const {error:identityError}=await admin.from("if_identities").update({if_subject:claims.sub,if_username:ifUsername,updated_at:new Date().toISOString()}).eq("if_user_id",ifUserId);
+   if(identityError)throw new Error("Unable to update the Infinite Flight account link.");
+  }else if(bySubject){
+   const {error:identityError}=await admin.from("if_identities").update({if_user_id:ifUserId,if_username:ifUsername,updated_at:new Date().toISOString()}).eq("if_subject",claims.sub);
+   if(identityError)throw new Error("Unable to update the Infinite Flight account link.");
+  }else{
+   const {error:identityError}=await admin.from("if_identities").insert({if_subject:claims.sub,if_user_id:ifUserId,user_id:userId,if_username:ifUsername});
    if(identityError){
     const {data:race}=await admin.from("if_identities").select("user_id").eq("if_user_id",ifUserId).maybeSingle();
     if(!race?.user_id||race.user_id!==userId)throw new Error("Unable to link your Infinite Flight account.");
    }
-  }else{
-   const {error:identityError}=await admin.from("if_identities").update({if_username:ifUsername,updated_at:new Date().toISOString()}).eq("if_user_id",ifUserId);
-   if(identityError)throw new Error("Unable to update the Infinite Flight account link.");
   }
 
   const {error:profileError}=await admin.from("profiles").update({ifc_username:ifUsername,updated_at:new Date().toISOString()}).eq("id",userId);
