@@ -8,7 +8,7 @@ export function CopyValue({ value, label = "Copy" }: { value: string; label?: st
     <HStack gap="2" align="center">
       <Input value={value} readOnly fontFamily="mono" fontSize="xs" />
       <Clipboard.Trigger asChild>
-        <Button size="sm" variant="outline" flexShrink="0"><Clipboard.Indicator><Copy size={13}/></Clipboard.Indicator>{label}</Button>
+        <Button size="sm" variant="outline" flexShrink="0"><Copy size={13}/>{label}</Button>
       </Clipboard.Trigger>
     </HStack>
   </Clipboard.Root>;
