@@ -32,7 +32,6 @@ export function CodeSnippet({
         code={code}
         language={language}
         meta={{ showLineNumbers: true, highlightLines, focusedLineNumbers, colorScheme: "dark" }}
-        copyButton
         borderRadius="xl"
         overflow="hidden"
       >
