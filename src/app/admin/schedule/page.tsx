@@ -6,7 +6,7 @@ import {
   IconButton, Input, Separator, SimpleGrid, Spinner, Text, Textarea, VStack,
 } from "@chakra-ui/react";
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock3, PlaneTakeoff, RadioTower, Send, Save } from "lucide-react";
-import { toaster } from "@/components/ui/toaster";
+import { toaster } from "@/components/ui/toaster";\nimport { parseDate } from "@internationalized/date";
 
 type ScheduleRow = {
   schedule_date: string;
@@ -58,19 +58,7 @@ export default function Schedule() {
     setNotes(selectedRow?.notes || "");
   }, [selectedRow]);
 
-  const firstDay = new Date(month + "-01T12:00:00");
-  const dayCount = new Date(firstDay.getFullYear(), firstDay.getMonth() + 1, 0).getDate();
-  const offset = firstDay.getDay();
-  const days = Array.from({ length: dayCount }, (_, index) => index + 1);
-  const hasEntry = (day: number) => items.some((item) => item.schedule_date === month + "-" + String(day).padStart(2, "0"));
-
-  function changeMonth(delta: number) {
-    const next = new Date(firstDay.getFullYear(), firstDay.getMonth() + delta, 1);
-    const key = next.getFullYear() + "-" + String(next.getMonth() + 1).padStart(2, "0");
-    setMonth(key);
-    setDate(key + "-01");
-  }
-
+  const monthLabel = new Date(month + "-01T12:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });\n
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
@@ -129,31 +117,35 @@ export default function Schedule() {
           <Card.Header pb="3">
             <Flex align="center" justify="space-between">
               <Box><HStack><CalendarDays size={17}/><Heading size="md">Monthly overview</Heading></HStack><Text fontSize="xs" color="fg.muted" mt="1">{items.length} scheduled {items.length === 1 ? "day" : "days"}</Text></Box>
-              <HStack><IconButton aria-label="Previous month" size="sm" variant="outline" onClick={() => changeMonth(-1)}><ArrowLeft size={15}/></IconButton><IconButton aria-label="Next month" size="sm" variant="outline" onClick={() => changeMonth(1)}><ArrowRight size={15}/></IconButton></HStack>
+              <Badge colorPalette="blue">{monthLabel}</Badge>
             </Flex>
           </Card.Header>
           <Card.Body pt="1">
-            <Text fontWeight="700" fontSize="lg" mb="4">{firstDay.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</Text>
-            <Grid templateColumns="repeat(7,minmax(0,1fr))" gap="1.5" mb="2">
-              {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((day) => <Text key={day} textAlign="center" fontSize="10px" color="fg.muted" fontWeight="700">{day}</Text>)}
-            </Grid>
-            <Box position="relative" minH="300px">
+            <Box position="relative" minH="330px">
               {loading && <Box position="absolute" inset="0" zIndex="2" bg="bg/70" borderRadius="lg"><AbsoluteCenter><Spinner color="blue.500"/></AbsoluteCenter></Box>}
-              <Grid templateColumns="repeat(7,minmax(0,1fr))" gap="1.5">
-                {Array.from({ length: offset }, (_, index) => <Box key={"empty-" + index}/>)}
-                {days.map((day) => {
-                  const key = month + "-" + String(day).padStart(2, "0");
-                  const active = date === key;
-                  const scheduled = hasEntry(day);
-                  return <Button key={key} className="nex-calendar-day" variant={active ? "solid" : "outline"} colorPalette={active ? "blue" : "gray"} data-selected={active} data-has-entry={scheduled} onClick={() => setDate(key)}>
-                    <Text fontWeight="700" fontSize="sm">{day}</Text>
-                    <HStack w="full" justify="space-between"><Box w="5px" h="5px" borderRadius="full" bg={scheduled ? "green.500" : "transparent"}/>{scheduled&&<Text as="span" fontSize="8px" color="fg.muted">SET</Text>}</HStack>
-                  </Button>;
-                })}
-              </Grid>
+              <DatePicker.Root
+                inline
+                locale="en-US"
+                timeZone="UTC"
+                startOfWeek={0}
+                hideOutsideDays="true"
+                value={[parseDate(date)]}
+                onValueChange={(details) => {
+                  const next = details.value[0]?.toString();
+                  if (next) { setDate(next); setMonth(monthKey(next)); }
+                }}
+                onVisibleRangeChange={(details) => {
+                  const visible = details.start.toString().slice(0, 7);
+                  if (visible !== month) setMonth(visible);
+                }}
+              >
+                <DatePicker.View view="day"><DatePicker.Header/><DatePicker.DayTable/></DatePicker.View>
+                <DatePicker.View view="month"><DatePicker.Header/><DatePicker.MonthTable/></DatePicker.View>
+                <DatePicker.View view="year"><DatePicker.Header/><DatePicker.YearTable/></DatePicker.View>
+              </DatePicker.Root>
             </Box>
             <Separator my="4"/>
-            <HStack gap="4" fontSize="xs" color="fg.muted"><HStack><Box w="7px" h="7px" borderRadius="full" bg="green.500"/><Text>Schedule configured</Text></HStack><HStack><Box w="7px" h="7px" borderRadius="full" bg="blue.500"/><Text>Selected day</Text></HStack></HStack>
+            <HStack justify="space-between" wrap="wrap"><Text fontSize="xs" color="fg.muted">Configured days this month</Text><HStack wrap="wrap">{items.map((item) => <Badge key={item.schedule_date} colorPalette="green">{Number(item.schedule_date.slice(-2))}</Badge>)}</HStack></HStack>
           </Card.Body>
           <Card.Footer borderTopWidth="1px" borderColor="border.subtle">
             <Button w="full" colorPalette="blue" onClick={publish} loading={publishing}><Send size={15}/> Publish month to Discord</Button>
