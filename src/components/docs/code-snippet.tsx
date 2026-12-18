@@ -4,6 +4,7 @@ import { CodeBlock, createShikiAdapter } from "@chakra-ui/react";
 import type { HighlighterGeneric } from "shiki";
 
 const adapter = createShikiAdapter<HighlighterGeneric<any, any>>({
+  theme: { light: "github-light", dark: "github-dark" },
   async load() {
     const { createHighlighter } = await import("shiki");
     return createHighlighter({

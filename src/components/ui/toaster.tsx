@@ -6,7 +6,6 @@ export const toaster = createToaster({
   placement: "bottom-end",
   pauseOnPageIdle: true,
   max: 4,
-  offsets: { bottom: "20px", right: "20px" },
 });
 
 export function Toaster() {

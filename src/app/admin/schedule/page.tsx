@@ -130,7 +130,7 @@ export default function Schedule() {
                 locale="en-US"
                 timeZone="UTC"
                 startOfWeek={0}
-                hideOutsideDays="true"
+                hideOutsideDays
                 value={[parseDate(date)]}
                 onValueChange={(details) => {
                   const next = details.value[0]?.toString();
