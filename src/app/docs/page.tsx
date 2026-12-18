@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { CopyValue } from "@/components/docs/copy-value";
 
 const routes = [
   { method: "GET", path: "/v1/events", href: "/docs/events", text: "Read published community events." },
@@ -12,7 +13,7 @@ export default function Docs() {
   return <>
     <SiteHeader/>
     <main className="wrap">
-      <section className="page-hero"><div className="eyebrow">NEX · DOCUMENTATION</div><h1>Build with <em>Infinite Flight data.</em></h1><p>NEX is VEYRO&apos;s developer API for community event and IFATC schedule data. This documentation explains how to authenticate, understand response data, and call each supported endpoint.</p><p className="docs-base-url"><strong>Base URL</strong> <code>https://nex.veyro-group.com</code></p></section>
+      <section className="page-hero"><div className="eyebrow">NEX · DOCUMENTATION</div><h1>Build with <em>Infinite Flight data.</em></h1><p>NEX is VEYRO&apos;s developer API for community event and IFATC schedule data. This documentation explains how to authenticate, understand response data, and call each supported endpoint.</p><div className="docs-base-url"><strong>Base URL</strong><CopyValue value="https://nex.veyro-group.com"/></div></section>
       <section className="content-section">
         <article className="surface"><div className="eyebrow">START HERE</div><h2>How this documentation is organized</h2><ol className="docs-steps"><li><strong>Authorization</strong><span>Register a client, obtain a token and send it as a Bearer token.</span></li><li><strong>Data types</strong><span>Understand field types, nullable values, status strings and error responses.</span></li><li><strong>Endpoint guides</strong><span>Review each method, scope, parameter, request body and response shape.</span></li></ol></article>
         <article className="surface"><div className="eyebrow">AVAILABLE ROUTES</div><h2>API reference</h2>{routes.map(r=><Link className="docs-route-link" href={r.href} key={r.method+r.path}><span className={"method-chip "+(r.method==="POST"?"post":"get")}>{r.method}</span><code>{r.path}</code><span>{r.text}</span><b>↗</b></Link>)}</article>
