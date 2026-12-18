@@ -150,12 +150,12 @@ body { background: var(--nex-bg); color: var(--nex-ink); }
  .footer-credit { justify-self:start; }
 }
 
-.nex-navigation { display:flex; align-items:center; }
-.nex-navigation [data-part="list"] { display:flex; align-items:center; gap:22px; list-style:none; margin:0; padding:0; }
-.nex-navigation [data-part="trigger"],.nex-navigation [data-part="link"] { display:inline-flex; align-items:center; gap:7px; border:0; background:transparent; padding:9px 0; color:var(--nex-muted); font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; }
-.nex-navigation [data-part="trigger"]:hover,.nex-navigation [data-part="link"]:hover { color:var(--nex-blue); }
-.nex-navigation [data-part="content"] { position:absolute; z-index:200; margin-top:6px; border:1px solid var(--nex-line); border-radius:14px; background:var(--nex-surface); box-shadow:0 16px 45px rgba(16,24,40,.14); }
-.nex-navigation [data-part="content"] a { display:flex; align-items:center; gap:9px; padding:10px; border-radius:9px; color:var(--nex-muted); font-size:11px; }
-.nex-navigation [data-part="content"] a:hover { color:var(--nex-blue); background:rgba(41,96,233,.07); }
+.nex-nav { display:flex; align-items:center; gap:22px; }
+
+.nex-nav [data-part="trigger"],.nex-nav [data-part="link"],.nex-nav > a { display:inline-flex; align-items:center; gap:7px; border:0; background:transparent; padding:9px 0; color:var(--nex-muted); font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; }
+.nex-nav [data-part="trigger"]:hover,.nex-nav [data-part="link"]:hover,.nex-nav > a:hover { color:var(--nex-blue); }
+.nex-nav [data-part="content"] { position:absolute; z-index:200; margin-top:6px; border:1px solid var(--nex-line); border-radius:14px; background:var(--nex-surface); box-shadow:0 16px 45px rgba(16,24,40,.14); }
+.nex-nav [data-part="content"] [data-part="item"] { display:flex; align-items:center; gap:9px; padding:10px; border-radius:9px; color:var(--nex-muted); font-size:11px; }
+.nex-nav [data-part="content"] [data-part="item"]:hover { color:var(--nex-blue); background:rgba(41,96,233,.07); }
 .docs-base-url { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:12px; max-width:620px; margin-top:24px; }
 @media(max-width:900px) { .nex-nav { display:none!important; } }
