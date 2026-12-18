@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  AbsoluteCenter, Badge, Box, Button, Card, Field, Flex, Grid, Heading, HStack,
-  IconButton, Input, Separator, SimpleGrid, Spinner, Text, Textarea, VStack,
+  AbsoluteCenter, Badge, Box, Button, Card, DatePicker, Field, Flex, Heading, HStack,
+  Input, Separator, SimpleGrid, Spinner, Text, Textarea, VStack,
 } from "@chakra-ui/react";
-import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock3, PlaneTakeoff, RadioTower, Send, Save } from "lucide-react";
-import { toaster } from "@/components/ui/toaster";\nimport { parseDate } from "@internationalized/date";
+import { CalendarDays, Clock3, PlaneTakeoff, RadioTower, Send, Save } from "lucide-react";
+import { toaster } from "@/components/ui/toaster";
+import { parseDate } from "@internationalized/date";
 
 type ScheduleRow = {
   schedule_date: string;
@@ -58,7 +59,8 @@ export default function Schedule() {
     setNotes(selectedRow?.notes || "");
   }, [selectedRow]);
 
-  const monthLabel = new Date(month + "-01T12:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });\n
+  const monthLabel = new Date(month + "-01T12:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
