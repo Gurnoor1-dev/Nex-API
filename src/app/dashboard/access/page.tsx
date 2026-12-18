@@ -125,9 +125,9 @@ export default function Access() {
                     <Button type="button" variant="outline" h="auto" w="full" p="4" display="flex" flexDirection="column" alignItems="stretch" textAlign="left" borderColor={type === "confidential" ? "blue.500" : "border"} bg={type === "confidential" ? "blue.subtle" : "bg.panel"} onClick={() => setType("confidential")}>
                       <HStack justify="space-between"><KeyRound size={19}/>{type === "confidential"&&<Badge colorPalette="blue">Selected</Badge>}</HStack><Heading size="sm" mt="3">Confidential</Heading><Text color="fg.muted" fontSize="xs" mt="1">Server-side apps. Client secret is stored on your backend.</Text>
                     </Box>
-                    <Box as="button" type="button" textAlign="left" p="4" borderWidth="1px" borderRadius="xl" borderColor={type === "public" ? "blue.500" : "border"} bg={type === "public" ? "blue.subtle" : "bg.panel"} onClick={() => setType("public")}>
+                    <Button type="button" variant="outline" h="auto" w="full" p="4" display="flex" flexDirection="column" alignItems="stretch" textAlign="left" borderColor={type === "public" ? "blue.500" : "border"} bg={type === "public" ? "blue.subtle" : "bg.panel"} onClick={() => setType("public")}>
                       <HStack justify="space-between"><Globe size={19}/>{type === "public"&&<Badge colorPalette="blue">Selected</Badge>}</HStack><Heading size="sm" mt="3">Public PKCE</Heading><Text color="fg.muted" fontSize="xs" mt="1">Browser, mobile and desktop apps. No client secret.</Text>
-                    </Box>
+                    </Button>
                   </SimpleGrid>
                   {type === "public" && <Field.Root required><Field.Label>Redirect URIs</Field.Label><Textarea value={redirects} onChange={(e) => setRedirects(e.target.value)} rows={4} placeholder={"https://your-app.example/auth/callback\nhttps://staging.your-app.example/auth/callback"}/><Field.HelperText>One HTTPS callback URL per line. Localhost is allowed for development.</Field.HelperText></Field.Root>}
                   {type === "confidential" && <Badge colorPalette="green" w="fit-content" variant="subtle">Client secret generated securely after approval</Badge>}
