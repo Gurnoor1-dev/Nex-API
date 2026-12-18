@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireUser, profile } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getNowMs } from "@/lib/clock";
-import { Badge, Box, Button, Card, Flex, Heading, HStack, Progress, SimpleGrid, Text, VStack } from "@chakra-ui/react";
+import { AbsoluteCenter, Badge, Box, Button, Card, Flex, Heading, HStack, ProgressCircle, SimpleGrid, Stat, Text, VStack } from "@chakra-ui/react";
 import { Activity, ArrowUpRight, AppWindow, Clock3, KeyRound, Plus, Zap } from "lucide-react";
 
 export default async function Dashboard() {
@@ -38,14 +38,13 @@ export default async function Dashboard() {
         <Link href="/dashboard/access"><Button colorPalette="blue"><Plus size={15}/> New application</Button></Link>
       </Flex>
       <SimpleGrid columns={{ base: 1, md: 3 }} gap="4" mb="5">
-        {stats.map(({ label, value, icon: Icon, note }) => <Card.Root className="nex-panel" key={label}><Card.Body><HStack justify="space-between"><Text color="fg.muted" fontSize="xs" fontWeight="600">{label}</Text><Icon size={17} color="var(--nex-blue)"/></HStack><Heading size="2xl" mt="3" letterSpacing="-.06em">{value}</Heading><Text color="fg.muted" fontSize="xs" mt="1">{note}</Text></Card.Body></Card.Root>)}
+        {stats.map(({ label, value, icon: Icon, note }) => <Card.Root className="nex-panel" key={label}><Card.Body><HStack justify="space-between" align="flex-start"><Stat.Root><Stat.Label>{label}</Stat.Label><Stat.ValueText fontSize="2xl" fontWeight="800" letterSpacing="-.06em">{value}</Stat.ValueText><Stat.HelpText>{note}</Stat.HelpText></Stat.Root><Icon size={17} color="var(--nex-blue)"/></HStack></Card.Body></Card.Root>)}
       </SimpleGrid>
       <SimpleGrid columns={{ base: 1, xl: 2 }} gap="4">
         <Card.Root className="nex-panel">
           <Card.Header><HStack justify="space-between"><Heading size="md">API usage</Heading><Badge colorPalette={pro ? "purple" : "blue"}>{pro ? "NEX PRO" : userProfile.is_admin ? "ADMIN / FREE" : "FREE PLAN"}</Badge></HStack></Card.Header>
           <Card.Body pt="0">
-            <Flex justify="space-between" mb="2"><Text color="fg.muted" fontSize="xs">Requests in the current minute</Text><Text fontSize="xs" fontWeight="700">{used} / {limit}</Text></Flex>
-            <Progress.Root value={Math.min(100, (used / limit) * 100)} colorPalette={used >= limit ? "red" : "blue"}><Progress.Track><Progress.Range/></Progress.Track></Progress.Root>
+            <HStack align="center" gap="5"><ProgressCircle.Root value={Math.min(100, (used / limit) * 100)} colorPalette={used >= limit ? "red" : "blue"} size="xl"><ProgressCircle.Circle><ProgressCircle.Track/><ProgressCircle.Range strokeLinecap="round"/></ProgressCircle.Circle><AbsoluteCenter><ProgressCircle.ValueText fontSize="sm" fontWeight="800"/></AbsoluteCenter></ProgressCircle.Root><Box><Text color="fg.muted" fontSize="xs">Requests in the current minute</Text><Heading size="2xl" mt="1">{used} / {limit}</Heading><Text color="fg.muted" fontSize="xs" mt="1">Quota shared across all owned applications.</Text></Box></HStack>
             <Text color="fg.muted" fontSize="xs" mt="3">Quota is shared across all applications owned by your account.</Text>
             <Link href="/dashboard/billing"><Button mt="4" variant="outline" size="sm">Manage plan <ArrowUpRight size={13}/></Button></Link>
           </Card.Body>
