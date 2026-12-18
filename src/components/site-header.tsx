@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Avatar, Box, Button, Flex, HStack, IconButton, NavigationMenu, Text } from "@chakra-ui/react";
-import { ArrowUpRight, BookOpen, CalendarDays, LayoutDashboard, Menu, Moon, RadioTower, ShieldCheck, Sun, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Avatar, Box, Button, Flex, HStack, IconButton, Menu, Text } from "@chakra-ui/react";
+import { ArrowUpRight, BookOpen, CalendarDays, ChevronDown, LayoutDashboard, Menu as MenuIcon, Moon, RadioTower, ShieldCheck, Sun, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/browser";
 
 function applyTheme(dark: boolean) {
@@ -14,6 +15,7 @@ function applyTheme(dark: boolean) {
 }
 
 export function ThemeToggle() {
+  const router = useRouter();
   const [dark, setDark] = useState(false);
   useEffect(() => { const root=document.documentElement; setDark(root.dataset.theme==="dark"||root.classList.contains("dark")); }, []);
   return <IconButton aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} variant="ghost" size="sm" onClick={() => { const next=!dark; setDark(next); applyTheme(next); }}>{dark ? <Sun size={17}/> : <Moon size={17}/>}</IconButton>;
@@ -43,24 +45,18 @@ export function SiteHeader() {
     return () => subscription.unsubscribe();
   }, []);
   const toggleTheme = () => { const next = !dark; setDark(next); applyTheme(next); };
-  const nav = <NavigationMenu.Root className="nex-navigation" >
-    <NavigationMenu.List>
-      <NavigationMenu.Item value="docs">
-        <NavigationMenu.Trigger>Documentation</NavigationMenu.Trigger>
-        <NavigationMenu.Content>
-          <Box display="grid" gridTemplateColumns="repeat(2,minmax(150px,1fr))" gap="2" p="3" minW="340px">
-            <NavigationMenu.Link asChild><Link href="/docs/quickstart"><BookOpen size={14}/> Quickstart</Link></NavigationMenu.Link>
-            <NavigationMenu.Link asChild><Link href="/docs/authorization"><ShieldCheck size={14}/> Authorization</Link></NavigationMenu.Link>
-            <NavigationMenu.Link asChild><Link href="/docs/events"><CalendarDays size={14}/> Events API</Link></NavigationMenu.Link>
-            <NavigationMenu.Link asChild><Link href="/docs/atc-schedule"><RadioTower size={14}/> ATC schedule</Link></NavigationMenu.Link>
-          </Box>
-        </NavigationMenu.Content>
-      </NavigationMenu.Item>
-      <NavigationMenu.Item value="sandbox"><NavigationMenu.Link asChild><Link href="/sandbox">Sandbox</Link></NavigationMenu.Link></NavigationMenu.Item>
-      <NavigationMenu.Item value="pricing"><NavigationMenu.Link asChild><Link href="/pricing">Pricing</Link></NavigationMenu.Link></NavigationMenu.Item>
-      <NavigationMenu.Item value="status"><NavigationMenu.Link asChild><Link href="/status">Status</Link></NavigationMenu.Link></NavigationMenu.Item>
-    </NavigationMenu.List>
-  </NavigationMenu.Root>;
+  const nav = <>
+    <Menu.Root positioning={{ placement: "bottom-start" }} navigate={({ value }) => router.push(value)}>
+      <Menu.Trigger asChild><Button variant="ghost" size="sm">Documentation <ChevronDown size={13}/></Button></Menu.Trigger>
+      <Menu.Positioner><Menu.Content minW="240px" p="2">
+        <Menu.Item value="/docs/quickstart"><BookOpen size={14}/> Quickstart</Menu.Item>
+        <Menu.Item value="/docs/authorization"><ShieldCheck size={14}/> Authorization</Menu.Item>
+        <Menu.Item value="/docs/events"><CalendarDays size={14}/> Events API</Menu.Item>
+        <Menu.Item value="/docs/atc-schedule"><RadioTower size={14}/> ATC schedule</Menu.Item>
+      </Menu.Content></Menu.Positioner>
+    </Menu.Root>
+    <Link href="/sandbox">Sandbox</Link><Link href="/pricing">Pricing</Link><Link href="/status">Status</Link>
+  </>;
   return (
     <header className="nex-header">
       <Link href="/" className="nex-brand"><img src="/images/nex-square.png" alt="NEX"/><span>NEX <Text as="span" color="fg.muted" fontSize="xs" fontWeight="500">/ API</Text></span></Link>
@@ -69,7 +65,7 @@ export function SiteHeader() {
         {signedIn && <HStack gap="2" hideBelow="lg"><Avatar.Root size="xs"><Avatar.Fallback name={username || "Infinite Flight"}/>{avatar&&<Avatar.Image src={avatar}/>}</Avatar.Root><Text fontSize="xs" color="fg.muted">{username || "Developer"}</Text></HStack>}
         <IconButton aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} variant="ghost" size="sm" onClick={toggleTheme}>{dark ? <Sun size={17}/> : <Moon size={17}/>}</IconButton>
         <Link href={signedIn ? "/dashboard" : "/login"}><Button size="sm" colorPalette="blue">{signedIn ? <><LayoutDashboard size={14}/> Dashboard</> : <>Get API access <ArrowUpRight size={14}/></>}</Button></Link>
-        <IconButton className="nex-header-mobile" aria-label={open ? "Close navigation" : "Open navigation"} variant="outline" size="sm" onClick={() => setOpen(!open)}>{open ? <X size={17}/> : <Menu size={17}/>}</IconButton>
+        <IconButton className="nex-header-mobile" aria-label={open ? "Close navigation" : "Open navigation"} variant="outline" size="sm" onClick={() => setOpen(!open)}>{open ? <X size={17}/> : <MenuIcon size={17}/>}</IconButton>
       </HStack>
       {open && <Box position="absolute" top="calc(100% + 1px)" left="0" right="0" p="4" bg="bg.panel" borderBottomWidth="1px" borderColor="border" display="grid" gap="3" zIndex="100"><Box display="grid" gap="3" fontSize="sm"><Link href="/docs">Documentation</Link><Link href="/sandbox">Sandbox</Link><Link href="/pricing">Pricing</Link><Link href="/status">Status</Link></Box><Link href={signedIn ? "/dashboard" : "/login"}><Button w="full" colorPalette="blue">{signedIn ? "Open dashboard" : "Get API access"}</Button></Link></Box>}
     </header>
