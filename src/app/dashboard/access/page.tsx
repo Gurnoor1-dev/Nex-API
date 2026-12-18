@@ -124,7 +124,7 @@ export default function Access() {
                   <SimpleGrid columns={{ base: 1, md: 2 }} gap="3">
                     <Button type="button" variant="outline" h="auto" w="full" p="4" display="flex" flexDirection="column" alignItems="stretch" textAlign="left" borderColor={type === "confidential" ? "blue.500" : "border"} bg={type === "confidential" ? "blue.subtle" : "bg.panel"} onClick={() => setType("confidential")}>
                       <HStack justify="space-between"><KeyRound size={19}/>{type === "confidential"&&<Badge colorPalette="blue">Selected</Badge>}</HStack><Heading size="sm" mt="3">Confidential</Heading><Text color="fg.muted" fontSize="xs" mt="1">Server-side apps. Client secret is stored on your backend.</Text>
-                    </Box>
+                    </Button>
                     <Button type="button" variant="outline" h="auto" w="full" p="4" display="flex" flexDirection="column" alignItems="stretch" textAlign="left" borderColor={type === "public" ? "blue.500" : "border"} bg={type === "public" ? "blue.subtle" : "bg.panel"} onClick={() => setType("public")}>
                       <HStack justify="space-between"><Globe size={19}/>{type === "public"&&<Badge colorPalette="blue">Selected</Badge>}</HStack><Heading size="sm" mt="3">Public PKCE</Heading><Text color="fg.muted" fontSize="xs" mt="1">Browser, mobile and desktop apps. No client secret.</Text>
                     </Button>
