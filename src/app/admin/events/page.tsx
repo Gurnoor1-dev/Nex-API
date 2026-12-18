@@ -52,7 +52,8 @@ export default function Events() {
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!start || !end || new Date(end).getTime() <= new Date(start).getTime()) {
+    const startTime = new Date(start).getTime(), endTime = new Date(end).getTime();
+    if (!start || !end || !Number.isFinite(startTime) || !Number.isFinite(endTime) || endTime <= startTime) {
       toaster.create({ title: "Check the event times", description: "The end time must be later than the start time.", type: "error" });
       return;
     }
