@@ -1,2 +1,73 @@
-import Link from "next/link";import {requireUser,profile} from "@/lib/auth";import {createAdminClient} from "@/lib/supabase/server";import {getNowMs} from "@/lib/clock";
-export default async function Dashboard(){const u=await requireUser(),p=await profile(u.id);if(!p?.discord_username||!p?.ifc_username)return <section className="panel"><div className="eyebrow">WELCOME TO NEX</div><h2>Complete your developer profile.</h2><p className="muted">Add your Discord and Infinite Flight Community usernames before creating an API client.</p><Link className="btn primary" href="/dashboard/profile">Complete profile</Link></section>;const nowMs=getNowMs(),db=createAdminClient(),weekAgo=new Date(nowMs-7*86400000).toISOString();const [{data},{data:subscription},{data:usage},{data:logs}]=await Promise.all([db.from("oauth_clients").select("client_name,client_type,status,scopes").eq("owner_id",u.id),db.from("billing_subscriptions").select("status,current_period_end").eq("user_id",u.id).order("created_at",{ascending:false}).limit(1).maybeSingle(),db.from("api_user_rate_limit_windows").select("request_count").eq("user_id",u.id).eq("window_start",new Date(Math.floor(nowMs/60000)*60000).toISOString()).maybeSingle(),db.from("api_request_logs").select("status_code,latency_ms").eq("user_id",u.id).gte("created_at",weekAgo).limit(500)]);const rows=data||[],logRows=logs||[],pro=subscription?.status==="active"&&!!subscription.current_period_end&&new Date(subscription.current_period_end).getTime()>nowMs,limit=pro?30:5,used=usage?.request_count||0,total=logRows.length,errors=logRows.filter(x=>x.status_code>=400).length,success=logRows.filter(x=>x.status_code>=200&&x.status_code<300).length,avg=total?Math.round(logRows.reduce((sum,x)=>sum+x.latency_ms,0)/total):0;return <><div className="eyebrow">DEVELOPER OVERVIEW</div><h2>Welcome back.</h2><p className="muted">Your NEX applications, access and current request quota.</p><div className="statgrid"><div className="panel"><div className="muted">Applications</div><div className="stat">{rows.length}</div></div><div className="panel"><div className="muted">Requests this minute</div><div className="stat">{used} / {limit}</div></div><div className="panel"><div className="muted">Current plan</div><div className="stat" style={{fontSize:20}}>{pro?"NEX PRO":p.is_admin?"ADMIN / FREE":"FREE"}</div></div></div><h3>API activity · last 7 days</h3><div className="statgrid"><div className="panel"><div className="muted">Recorded requests</div><div className="stat">{total}</div></div><div className="panel"><div className="muted">Successful / errors</div><div className="stat">{success} / {errors}</div></div><div className="panel"><div className="muted">Average latency</div><div className="stat">{avg} ms</div></div></div><div className="section"><div className="panel"><h3>API applications</h3><Link className="btn primary" href="/dashboard/access">Create application +</Link>{rows.map((x,i)=><p className="muted" key={i}>{x.client_name} · {x.client_type} · {x.status} · {x.scopes.join(", ")}</p>)}</div><div className="panel"><h3>Usage & billing</h3><p className="muted">Your account quota is shared across all your API clients. Free includes 5 requests/minute; Pro includes 30.</p><Link className="btn" href="/dashboard/billing">Manage plan ↗</Link><Link className="btn" href="/dashboard/logs">Open request explorer ↗</Link></div></div>{p.is_admin&&<Link className="btn" href="/admin">Open admin dashboard ↗</Link>}</>}
+import Link from "next/link";
+import { requireUser, profile } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/server";
+import { getNowMs } from "@/lib/clock";
+import { Badge, Box, Button, Card, Flex, Heading, HStack, Progress, SimpleGrid, Text, VStack } from "@chakra-ui/react";
+import { Activity, ArrowUpRight, AppWindow, Clock3, KeyRound, Plus, Zap } from "lucide-react";
+
+export default async function Dashboard() {
+  const user = await requireUser();
+  const userProfile = await profile(user.id);
+  if (!userProfile?.discord_username || !userProfile?.ifc_username) {
+    return <Box><div className="nex-kicker">WELCOME TO NEX</div><Heading size="2xl" mt="3">Finish setting up your profile.</Heading><Text color="fg.muted" mt="2" maxW="520px">Add your Discord and Infinite Flight Community usernames before registering an API application.</Text><Card.Root className="nex-panel" mt="6" maxW="620px"><Card.Body gap="3"><Badge colorPalette="blue" w="fit-content">One-time setup</Badge><Heading size="md">Developer identity</Heading><Text color="fg.muted" fontSize="sm">Your profile details help administrators verify API client applications and contact you when needed.</Text><Link href="/dashboard/profile"><Button colorPalette="blue" w="fit-content">Complete profile <ArrowUpRight size={14}/></Button></Link></Card.Body></Card.Root></Box>;
+  }
+  const now = getNowMs();
+  const db = createAdminClient();
+  const weekAgo = new Date(now - 7 * 86400000).toISOString();
+  const [{ data: clients }, { data: subscription }, { data: usage }, { data: logs }] = await Promise.all([
+    db.from("oauth_clients").select("client_name,client_type,status,scopes").eq("owner_id", user.id),
+    db.from("billing_subscriptions").select("status,current_period_end").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    db.from("api_user_rate_limit_windows").select("request_count").eq("user_id", user.id).eq("window_start", new Date(Math.floor(now / 60000) * 60000).toISOString()).maybeSingle(),
+    db.from("api_request_logs").select("status_code,latency_ms").eq("user_id", user.id).gte("created_at", weekAgo).limit(500),
+  ]);
+  const rows = clients || [], activity = logs || [];
+  const pro = subscription?.status === "active" && !!subscription.current_period_end && new Date(subscription.current_period_end).getTime() > now;
+  const limit = pro ? 30 : 5, used = usage?.request_count || 0;
+  const success = activity.filter((item) => item.status_code >= 200 && item.status_code < 300).length;
+  const errors = activity.filter((item) => item.status_code >= 400).length;
+  const averageLatency = activity.length ? Math.round(activity.reduce((sum, item) => sum + item.latency_ms, 0) / activity.length) : 0;
+  const stats = [
+    { label: "Applications", value: rows.length, icon: AppWindow, note: "Registered API clients" },
+    { label: "Requests / minute", value: used + " / " + limit, icon: Zap, note: "Current account quota" },
+    { label: "Requests this week", value: activity.length, icon: Activity, note: "Recorded API calls" },
+  ];
+  return (
+    <Box>
+      <Flex className="nex-page-heading" align="flex-end">
+        <Box><div className="nex-kicker">DEVELOPER OVERVIEW</div><Heading as="h1">Welcome back.</Heading><Text color="fg.muted" fontSize="sm">Your applications, credentials and API activity at a glance.</Text></Box>
+        <Link href="/dashboard/access"><Button colorPalette="blue"><Plus size={15}/> New application</Button></Link>
+      </Flex>
+      <SimpleGrid columns={{ base: 1, md: 3 }} gap="4" mb="5">
+        {stats.map(({ label, value, icon: Icon, note }) => <Card.Root className="nex-panel" key={label}><Card.Body><HStack justify="space-between"><Text color="fg.muted" fontSize="xs" fontWeight="600">{label}</Text><Icon size={17} color="var(--nex-blue)"/></HStack><Heading size="2xl" mt="3" letterSpacing="-.06em">{value}</Heading><Text color="fg.muted" fontSize="xs" mt="1">{note}</Text></Card.Body></Card.Root>)}
+      </SimpleGrid>
+      <SimpleGrid columns={{ base: 1, xl: 2 }} gap="4">
+        <Card.Root className="nex-panel">
+          <Card.Header><HStack justify="space-between"><Heading size="md">API usage</Heading><Badge colorPalette={pro ? "purple" : "blue"}>{pro ? "NEX PRO" : userProfile.is_admin ? "ADMIN / FREE" : "FREE PLAN"}</Badge></HStack></Card.Header>
+          <Card.Body pt="0">
+            <Flex justify="space-between" mb="2"><Text color="fg.muted" fontSize="xs">Requests in the current minute</Text><Text fontSize="xs" fontWeight="700">{used} / {limit}</Text></Flex>
+            <Progress.Root value={Math.min(100, (used / limit) * 100)} colorPalette={used >= limit ? "red" : "blue"}><Progress.Track><Progress.Range/></Progress.Track></Progress.Root>
+            <Text color="fg.muted" fontSize="xs" mt="3">Quota is shared across all applications owned by your account.</Text>
+            <Link href="/dashboard/billing"><Button mt="4" variant="outline" size="sm">Manage plan <ArrowUpRight size={13}/></Button></Link>
+          </Card.Body>
+        </Card.Root>
+        <Card.Root className="nex-panel">
+          <Card.Header><Heading size="md">Request health · 7 days</Heading></Card.Header>
+          <Card.Body pt="0">
+            <SimpleGrid columns={3} gap="3">
+              <Box><Text color="fg.muted" fontSize="xs">Successful</Text><Heading size="xl" mt="1">{success}</Heading></Box>
+              <Box><Text color="fg.muted" fontSize="xs">Errors</Text><Heading size="xl" mt="1">{errors}</Heading></Box>
+              <Box><Text color="fg.muted" fontSize="xs">Avg. latency</Text><Heading size="xl" mt="1">{averageLatency}<Text as="span" fontSize="xs" color="fg.muted"> ms</Text></Heading></Box>
+            </SimpleGrid>
+            <Link href="/dashboard/logs"><Button mt="4" variant="outline" size="sm">Open request logs <ArrowUpRight size={13}/></Button></Link>
+          </Card.Body>
+        </Card.Root>
+      </SimpleGrid>
+      <Card.Root className="nex-panel" mt="5">
+        <Card.Header><Flex justify="space-between" align="center"><Heading size="md">Your applications</Heading><Link href="/dashboard/clients"><Button size="sm" variant="ghost">View all <ArrowUpRight size={13}/></Button></Link></Flex></Card.Header>
+        <Card.Body pt="0">
+          {rows.length ? <VStack align="stretch" divideY="1px" divideColor="border.subtle">{rows.map((client, index) => <Flex key={index} py="3" justify="space-between" align="center" gap="3"><Box><Text fontWeight="700" fontSize="sm">{client.client_name}</Text><Text color="fg.muted" fontSize="xs" mt="1">{client.client_type} · {client.scopes.join(", ")}</Text></Box><Badge colorPalette={client.status === "approved" ? "green" : client.status === "pending" ? "orange" : "gray"}>{client.status}</Badge></Flex>)}</VStack> : <Box py="6" textAlign="center"><KeyRound size={22} opacity=".45"/><Heading size="sm" mt="2">No applications yet</Heading><Text color="fg.muted" fontSize="xs" mt="1">Create your first OAuth client to start building.</Text><Link href="/dashboard/access"><Button colorPalette="blue" mt="4" size="sm">Create application <Plus size={13}/></Button></Link></Box>}
+        </Card.Body>
+      </Card.Root>
+    </Box>
+  );
+}
