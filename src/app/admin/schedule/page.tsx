@@ -136,10 +136,6 @@ export default function Schedule() {
                   const next = details.value[0]?.toString();
                   if (next) { setDate(next); setMonth(monthKey(next)); }
                 }}
-                onVisibleRangeChange={(details) => {
-                  const visible = details.start.toString().slice(0, 7);
-                  if (visible !== month) setMonth(visible);
-                }}
               >
                 <DatePicker.View view="day"><DatePicker.Header/><DatePicker.DayTable/></DatePicker.View>
                 <DatePicker.View view="month"><DatePicker.Header/><DatePicker.MonthTable/></DatePicker.View>
