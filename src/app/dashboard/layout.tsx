@@ -31,7 +31,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
           <VStack className="nex-sidebar nex-panel" align="stretch" gap="1">
             <Box px="3" py="3"><HStack><Avatar.Root size="md"><Avatar.Fallback name={accountLabel}/>{avatarUrl&&<Avatar.Image src={avatarUrl}/>}</Avatar.Root><Box minW="0"><Text fontSize="xs" fontWeight="800" truncate>{accountLabel}</Text><Text color="fg.muted" fontSize="10px">Infinite Flight account</Text></Box></HStack></Box>
             <Separator/>
-            {navigation.map((group)=><Box key={group.title}><Box className="nex-sidebar-group">{group.title}</Box>{group.items.map(({href,label,icon:Icon})=><Link key={href} href={href} aria-current="page" style={{}}><Icon size={15}/>{label}</Link>)}</Box>)}
+            {navigation.map((group)=><Box key={group.title}><Box className="nex-sidebar-group">{group.title}</Box>{group.items.map(({href,label,icon:Icon})=><Link key={href} href={href} ><Icon size={15}/>{label}</Link>)}</Box>)}
             {userProfile?.is_admin && <Box><Box className="nex-sidebar-group">ADMINISTRATION</Box><Link href="/admin"><ShieldCheck size={15}/>Control room</Link><Link href="/admin/events"><BookOpen size={15}/>Community events</Link><Link href="/admin/schedule"><Activity size={15}/>ATC schedule</Link></Box>}
             <Separator my="2"/>
             <Link href="/docs"><BookOpen size={15}/>API documentation</Link>
