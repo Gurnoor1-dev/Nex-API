@@ -30,11 +30,15 @@ export async function GET(req: NextRequest) {
   const auth = await admin();
   if (!auth) return Response.json({ error: "Forbidden" }, { status: 403 });
   const month = req.nextUrl.searchParams.get("month");
+  if (month) {
+    const match = /^(\\d{4})-(\\d{2})$/.exec(month);
+    if (!match || Number(match[2]) < 1 || Number(match[2]) > 12) return Response.json({ error: "Month must use YYYY-MM format." }, { status: 400 });
+  }
   let query = auth.db.from("atc_schedule_days").select("*").order("schedule_date");
-  if (month && /^\\d{4}-\\d{2}$/.test(month)) {
+  if (month) {
+    const [year, monthNumber] = month.split("-").map(Number);
     const start = month + "-01";
-    const next = new Date(start + "T00:00:00.000Z");
-    next.setUTCMonth(next.getUTCMonth() + 1);
+    const next = new Date(Date.UTC(year, monthNumber, 1));
     query = query.gte("schedule_date", start).lt("schedule_date", next.toISOString().slice(0, 10));
   }
   const { data, error } = await query;
