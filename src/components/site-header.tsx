@@ -13,6 +13,12 @@ function applyTheme(dark: boolean) {
   try { localStorage.setItem("veyro-theme", dark ? "dark" : "light"); } catch {}
 }
 
+export function ThemeToggle() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => { const root=document.documentElement; setDark(root.dataset.theme==="dark"||root.classList.contains("dark")); }, []);
+  return <IconButton aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} variant="ghost" size="sm" onClick={() => { const next=!dark; setDark(next); applyTheme(next); }}>{dark ? <Sun size={17}/> : <Moon size={17}/>}</IconButton>;
+}
+
 export function SiteHeader() {
   const [dark, setDark] = useState(false);
   const [open, setOpen] = useState(false);
