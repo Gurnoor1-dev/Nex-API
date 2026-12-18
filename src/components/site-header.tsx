@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Avatar, Badge, Box, Button, Flex, HStack, IconButton, NavigationMenu, Text } from "@chakra-ui/react";
+import { Avatar, Box, Button, Flex, HStack, IconButton, NavigationMenu, Text } from "@chakra-ui/react";
 import { ArrowUpRight, BookOpen, CalendarDays, LayoutDashboard, Menu, Moon, RadioTower, ShieldCheck, Sun, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/browser";
 
@@ -43,7 +43,7 @@ export function SiteHeader() {
     return () => subscription.unsubscribe();
   }, []);
   const toggleTheme = () => { const next = !dark; setDark(next); applyTheme(next); };
-  const nav = <NavigationMenu.Root className="nex-navigation" positioning={{ gutter: 8 }}>
+  const nav = <NavigationMenu.Root className="nex-navigation" >
     <NavigationMenu.List>
       <NavigationMenu.Item value="docs">
         <NavigationMenu.Trigger>Documentation</NavigationMenu.Trigger>
