@@ -1,2 +1,7 @@
-import {requireUser} from "@/lib/auth";
-export default async function Team(){await requireUser();return <><div className="eyebrow">WORKSPACE / TEAM</div><h1>Team access</h1><p className="muted">Team invitations and role-based workspace membership are not enabled yet.</p><div className="surface"><h2>Team management is planned</h2><p className="muted">Future roles: Owner, Admin, Developer and Billing-only, with server-side permission checks.</p></div></>}
+import { requireUser } from "@/lib/auth";
+import { Badge, Box, Card, Heading, Text } from "@chakra-ui/react";
+import { Users } from "lucide-react";
+export default async function Team() {
+  await requireUser();
+  return <Box><div className="nex-kicker">WORKSPACE / TEAM</div><Heading as="h1" mt="3">Team access</Heading><Text color="fg.muted" fontSize="sm" mt="2" mb="6">Manage collaboration across your developer workspace.</Text><Card.Root className="nex-panel" maxW="760px"><Card.Body py="10" gap="3"><Users size={25} color="var(--nex-blue)"/><Badge colorPalette="blue" w="fit-content">Coming soon</Badge><Heading size="md">Team workspaces are being designed.</Heading><Text color="fg.muted" fontSize="sm" lineHeight="1.8">Team invitations are not enabled yet. Planned roles include Owner, Admin, Developer and Billing-only, with every permission enforced on the server.</Text></Card.Body></Card.Root></Box>;
+}

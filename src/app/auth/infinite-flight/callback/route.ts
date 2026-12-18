@@ -4,7 +4,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {createAdminClient} from "@/lib/supabase/server";
 
 type TokenResponse={access_token?:string;id_token?:string;error?:string};
-type IdTokenClaims={iss?:string;aud?:string|string[];exp?:number;iat?:number;nonce?:string;sub?:string;usi?:string;user_id?:string;userId?:string;username?:string;preferred_username?:string;discourse_username?:string;name?:string;us?:string};
+type IdTokenClaims={iss?:string;aud?:string|string[];exp?:number;iat?:number;nonce?:string;sub?:string;usi?:string;user_id?:string;userId?:string;username?:string;preferred_username?:string;discourse_username?:string;name?:string;us?:string;picture?:string;avatar_url?:string};
 type UserGradeResponse={errorCode?:number;result?:{userId?:string;discourseUsername?:string|null}};
 
 function redirectToLogin(req:NextRequest,error:string){
@@ -62,6 +62,9 @@ export async function GET(req:NextRequest){
    throw new Error("Infinite Flight account verification failed.");
 
   const ifUsername=(claims.preferred_username||claims.username||claims.discourse_username||claims.us||claims.name||verified.result.discourseUsername||"").trim().slice(0,80);
+  const rawAvatar=claims.picture||claims.avatar_url||"";
+  let ifAvatarUrl="";
+  try{const candidate=new URL(rawAvatar);if(candidate.protocol==="https:")ifAvatarUrl=candidate.toString();}catch{/* The provider may omit a profile image. */}
   if(!ifUsername)throw new Error("Infinite Flight did not return a profile username.");
   const admin=createAdminClient();
 
@@ -89,7 +92,7 @@ export async function GET(req:NextRequest){
    const syntheticEmail="if-"+createHash("sha256").update(ifUserId.toLowerCase()).digest("hex")+"@identity.nex.invalid";
    const {data,error}=await admin.auth.admin.createUser({
     email:syntheticEmail,email_confirm:true,password:randomBytes(48).toString("base64url"),
-    user_metadata:{auth_provider:"infinite_flight",if_subject:claims.sub,if_user_id:ifUserId,if_username:ifUsername},
+    user_metadata:{auth_provider:"infinite_flight",if_subject:claims.sub,if_user_id:ifUserId,if_username:ifUsername,...(ifAvatarUrl?{if_avatar_url:ifAvatarUrl}:{})},
     app_metadata:{provider:"infinite_flight",providers:["infinite_flight"]},
    });
    if(error||!data.user)throw new Error("Unable to create your NEX account.");
@@ -115,7 +118,7 @@ export async function GET(req:NextRequest){
   const {error:profileError}=await admin.from("profiles").update({ifc_username:ifUsername,updated_at:new Date().toISOString()}).eq("id",userId);
   if(profileError)throw new Error("Unable to update the verified Infinite Flight profile.");
   const {data:authUser}=await admin.auth.admin.getUserById(userId);
-  const {error:metadataError}=await admin.auth.admin.updateUserById(userId,{user_metadata:{...(authUser.user?.user_metadata||{}),auth_provider:"infinite_flight",if_subject:claims.sub,if_user_id:ifUserId,if_username:ifUsername}});
+  const {error:metadataError}=await admin.auth.admin.updateUserById(userId,{user_metadata:{...(authUser.user?.user_metadata||{}),auth_provider:"infinite_flight",if_subject:claims.sub,if_user_id:ifUserId,if_username:ifUsername,...(ifAvatarUrl?{if_avatar_url:ifAvatarUrl}:{})}});
   if(metadataError)throw new Error("Unable to update NEX account identity.");
 
   const {data:magic,error:magicError}=await admin.auth.admin.generateLink({type:"magiclink",email:userEmail});

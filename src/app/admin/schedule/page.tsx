@@ -1,3 +1,202 @@
- "use client";/* eslint-disable react-hooks/set-state-in-effect */import {useCallback,useEffect,useState} from "react";
-type ScheduleRow={schedule_date:string;departure_airport:string|null;arrival_airport:string|null;featured_airports:string[]|null;notes:string|null};
-export default function Schedule(){const [date,setDate]=useState(new Date().toISOString().slice(0,10)),[dep,setDep]=useState(""),[arr,setArr]=useState(""),[featured,setFeatured]=useState(""),[notes,setNotes]=useState(""),[month,setMonth]=useState(new Date().toISOString().slice(0,7)),[items,setItems]=useState<ScheduleRow[]>([]),[msg,setMsg]=useState("");const load=useCallback(async(m:string)=>{const r=await fetch("/api/admin/schedule?month="+m);const d=await r.json();if(r.ok)setItems(d.data||[]);},[]);useEffect(()=>{load(month);},[load,month]);async function save(e:React.FormEvent){e.preventDefault();const r=await fetch("/api/admin/schedule",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({schedule_date:date,departure_airport:dep||null,arrival_airport:arr||null,featured_airports:featured.split(",").map(x=>x.trim()).filter(Boolean),notes:notes||null})});const d=await r.json();setMsg(r.ok?"Schedule day saved.":d.error||"Could not save.");if(r.ok)load(month);}async function publish(){const r=await fetch("/api/admin/discord-publish",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"atc",month})});const d=await r.json();setMsg(r.ok?"Monthly ATC schedule sent to Discord.":d.error||"Discord publish failed.");}const first=new Date(month+"-01T00:00:00Z"),days=new Date(first.getUTCFullYear(),first.getUTCMonth()+1,0).getDate(),offset=(first.getUTCDay()+6)%7;return <><section className="panel"><div className="eyebrow">ADMIN / IFATC</div><h2>Monthly schedule calendar</h2><div className="field"><label>Month</label><input type="month" value={month} onChange={e=>setMonth(e.target.value)}/></div><div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:6,marginTop:18}}>{["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=><span className="mono" key={x}>{x}</span>)}{Array.from({length:offset},(_,i)=><span key={"b"+i}/>)}{Array.from({length:days},(_,i)=>{const d=month+"-"+String(i+1).padStart(2,"0"),row=items.find(x=>x.schedule_date===d);return <button key={d} className="btn" style={{minHeight:62,display:"block",padding:7,textAlign:"left",background:row?"#26351e":"#111720"}} onClick={()=>{setDate(d);setDep(row?.departure_airport||"");setArr(row?.arrival_airport||"");setFeatured((row?.featured_airports||[]).join(", "));setNotes(row?.notes||"");}}>{i+1}<small style={{display:"block",fontSize:9,color:"#aab5c2"}}>{row?"Published":"—"}</small></button>;})}</div><button className="btn" style={{marginTop:14}} onClick={publish}>Publish this month to Discord</button><p className="muted">{msg}</p></section><form className="panel form" style={{marginTop:16}} onSubmit={save}><h3>Edit schedule day · {date}</h3><div className="field"><label>Date</label><input type="date" value={date} onChange={e=>setDate(e.target.value)}/></div><div className="field"><label>Departure (ICAO (Airport Name))</label><input value={dep} onChange={e=>setDep(e.target.value)}/></div><div className="field"><label>Arrival (ICAO (Airport Name))</label><input value={arr} onChange={e=>setArr(e.target.value)}/></div><div className="field"><label>Other featured airports (comma-separated)</label><input value={featured} onChange={e=>setFeatured(e.target.value)}/></div><div className="field"><label>Notes</label><textarea value={notes} onChange={e=>setNotes(e.target.value)}/></div><button className="btn primary">Save schedule day</button></form></>}
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  AbsoluteCenter, Badge, Box, Button, Card, DatePicker, Field, Flex, Heading, HStack,
+  Input, Separator, SimpleGrid, Spinner, Text, Textarea, VStack,
+} from "@chakra-ui/react";
+import { CalendarDays, Clock3, PlaneTakeoff, RadioTower, Send, Save } from "lucide-react";
+import { toaster } from "@/components/ui/toaster";
+import { parseDate } from "@internationalized/date";
+
+type ScheduleRow = {
+  schedule_date: string;
+  departure_airport: string | null;
+  arrival_airport: string | null;
+  featured_airports: string[] | null;
+  notes: string | null;
+};
+
+const localDate = () => {
+  const now = new Date();
+  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+};
+const monthKey = (date: string) => date.slice(0, 7);
+
+export default function Schedule() {
+  const [date, setDate] = useState(localDate);
+  const [month, setMonth] = useState(monthKey(localDate()));
+  const [departure, setDeparture] = useState("");
+  const [arrival, setArrival] = useState("");
+  const [featured, setFeatured] = useState("");
+  const [notes, setNotes] = useState("");
+  const [items, setItems] = useState<ScheduleRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+
+  const load = useCallback(async (value: string) => {
+    setLoading(true);
+    try {
+      const response = await fetch("/api/admin/schedule?month=" + encodeURIComponent(value), { cache: "no-store" });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || "Could not load the schedule.");
+      setItems(Array.isArray(body.data) ? body.data : []);
+    } catch (error) {
+      toaster.create({ title: "Schedule unavailable", description: error instanceof Error ? error.message : "Please try again.", type: "error" });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void load(month); }, [load, month]);
+
+  const selectedRow = useMemo(() => items.find((item) => item.schedule_date === date), [items, date]);
+  useEffect(() => {
+    setDeparture(selectedRow?.departure_airport || "");
+    setArrival(selectedRow?.arrival_airport || "");
+    setFeatured((selectedRow?.featured_airports || []).join(", "));
+    setNotes(selectedRow?.notes || "");
+  }, [selectedRow]);
+
+  const monthLabel = new Date(month + "-01T12:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
+  async function save(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    try {
+      const response = await fetch("/api/admin/schedule", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          schedule_date: date,
+          departure_airport: departure.trim() || null,
+          arrival_airport: arrival.trim() || null,
+          featured_airports: featured.split(",").map((value) => value.trim()).filter(Boolean),
+          notes: notes.trim() || null,
+        }),
+      });
+      const body = await response.json();
+      if (!response.ok) {
+        const detail = body.fields ? Object.values(body.fields as Record<string, string>).join(" ") : body.error;
+        throw new Error(detail || "The schedule could not be saved.");
+      }
+      toaster.create({ title: "Schedule saved", description: "The " + date + " ATC schedule has been updated.", type: "success" });
+      await load(month);
+    } catch (error) {
+      toaster.create({ title: "Unable to save schedule", description: error instanceof Error ? error.message : "Please check the fields and try again.", type: "error" });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function publish() {
+    setPublishing(true);
+    try {
+      const response = await fetch("/api/admin/discord-publish", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "atc", month }),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || "Discord publishing failed.");
+      toaster.create({ title: "Schedule published", description: "The monthly ATC schedule was sent to Discord.", type: "success" });
+    } catch (error) {
+      toaster.create({ title: "Publishing failed", description: error instanceof Error ? error.message : "Please try again.", type: "error" });
+    } finally {
+      setPublishing(false);
+    }
+  }
+
+  return (
+    <Box>
+      <Flex className="nex-page-heading" align="flex-end">
+        <Box><div className="nex-kicker">ADMINISTRATION / AIR TRAFFIC CONTROL</div><Heading as="h1">Schedule planner</Heading><Text color="fg.muted" fontSize="sm">Build and publish the monthly featured-airport calendar.</Text></Box>
+        <HStack gap="2"><Badge colorPalette="green" variant="subtle" px="3" py="2" borderRadius="full"><RadioTower size={12}/> Live calendar</Badge><Button variant="outline" size="sm" onClick={() => load(month)}><Clock3 size={14}/> Refresh</Button></HStack>
+      </Flex>
+
+      <SimpleGrid columns={{ base: 1, xl: 2 }} gap="5" alignItems="start">
+        <Card.Root className="nex-panel" overflow="hidden">
+          <Card.Header pb="3">
+            <Flex align="center" justify="space-between">
+              <Box><HStack><CalendarDays size={17}/><Heading size="md">Monthly overview</Heading></HStack><Text fontSize="xs" color="fg.muted" mt="1">{items.length} scheduled {items.length === 1 ? "day" : "days"}</Text></Box>
+              <Badge colorPalette="blue">{monthLabel}</Badge>
+            </Flex>
+          </Card.Header>
+          <Card.Body pt="1">
+            <Box position="relative" minH="330px">
+              {loading && <Box position="absolute" inset="0" zIndex="2" bg="bg/70" borderRadius="lg"><AbsoluteCenter><Spinner color="blue.500"/></AbsoluteCenter></Box>}
+              <DatePicker.Root
+                inline
+                locale="en-US"
+                timeZone="UTC"
+                startOfWeek={0}
+                hideOutsideDays
+                value={[parseDate(date)]}
+                onValueChange={(details) => {
+                  const next = details.value[0]?.toString();
+                  if (next) { setDate(next); setMonth(monthKey(next)); }
+                }}
+              >
+                <DatePicker.Content>
+                  <DatePicker.View view="day"><DatePicker.Header/><DatePicker.DayTable/></DatePicker.View>
+                  <DatePicker.View view="month"><DatePicker.Header/><DatePicker.MonthTable/></DatePicker.View>
+                  <DatePicker.View view="year"><DatePicker.Header/><DatePicker.YearTable/></DatePicker.View>
+                </DatePicker.Content>
+              </DatePicker.Root>
+            </Box>
+            <Separator my="4"/>
+            <HStack justify="space-between" wrap="wrap"><Text fontSize="xs" color="fg.muted">Configured days this month</Text><HStack wrap="wrap">{items.map((item) => <Badge key={item.schedule_date} colorPalette="green">{Number(item.schedule_date.slice(-2))}</Badge>)}</HStack></HStack>
+          </Card.Body>
+          <Card.Footer borderTopWidth="1px" borderColor="border.subtle">
+            <Button w="full" colorPalette="blue" onClick={publish} loading={publishing}><Send size={15}/> Publish month to Discord</Button>
+          </Card.Footer>
+        </Card.Root>
+
+        <Card.Root className="nex-panel">
+          <Card.Header>
+            <HStack justify="space-between">
+              <Box><div className="nex-kicker">DAILY CONFIGURATION</div><Heading size="md" mt="2">Edit schedule day</Heading><Text color="fg.muted" fontSize="xs" mt="1">{new Date(date + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</Text></Box>
+              <Badge colorPalette={selectedRow ? "green" : "gray"}>{selectedRow ? "Configured" : "Draft"}</Badge>
+            </HStack>
+          </Card.Header>
+          <Card.Body>
+            <form onSubmit={save}>
+              <VStack align="stretch" gap="4">
+                <Field.Root required>
+                  <Field.Label>Schedule date</Field.Label>
+                  <Input type="date" value={date} onChange={(event) => { setDate(event.target.value); setMonth(monthKey(event.target.value)); }} />
+                </Field.Root>
+                <SimpleGrid columns={{ base: 1, md: 2 }} gap="3">
+                  <Field.Root>
+                    <Field.Label><HStack><PlaneTakeoff size={13}/> Departure airport</HStack></Field.Label>
+                    <Input value={departure} onChange={(event) => setDeparture(event.target.value)} maxLength={120} placeholder="VIDP — Indira Gandhi International"/>
+                    <Field.HelperText>ICAO code or ICAO code with airport name.</Field.HelperText>
+                  </Field.Root>
+                  <Field.Root>
+                    <Field.Label><HStack><PlaneTakeoff size={13}/> Arrival airport</HStack></Field.Label>
+                    <Input value={arrival} onChange={(event) => setArrival(event.target.value)} maxLength={120} placeholder="VABB — Chhatrapati Shivaji Maharaj"/>
+                    <Field.HelperText>Full airport labels are supported.</Field.HelperText>
+                  </Field.Root>
+                </SimpleGrid>
+                <Field.Root>
+                  <Field.Label>Other featured airports</Field.Label>
+                  <Textarea value={featured} onChange={(event) => setFeatured(event.target.value)} rows={3} maxLength={4000} placeholder="EGLL — London Heathrow, KJFK — John F. Kennedy, OMDB — Dubai International"/>
+                  <Field.HelperText>Separate airports with commas. Up to 30 entries.</Field.HelperText>
+                </Field.Root>
+                <Field.Root>
+                  <Field.Label>Schedule notes</Field.Label>
+                  <Textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={3} maxLength={1000} placeholder="Optional briefing notes for pilots and controllers."/>
+                </Field.Root>
+                <Separator/>
+                <Flex justify="space-between" align="center" gap="3" wrap="wrap">
+                  <Text fontSize="xs" color="fg.muted">{selectedRow ? "Changes replace this day's existing schedule." : "A new schedule entry will be created for this day."}</Text>
+                  <Button type="submit" colorPalette="blue" loading={saving}><Save size={15}/> Save schedule</Button>
+                </Flex>
+              </VStack>
+            </form>
+          </Card.Body>
+        </Card.Root>
+      </SimpleGrid>
+    </Box>
+  );
+}

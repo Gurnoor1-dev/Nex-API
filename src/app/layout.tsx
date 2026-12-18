@@ -1,11 +1,14 @@
 import { NavigationLoader } from "@/components/login-loader";
+import { EmotionRegistry } from "@/components/ui/emotion-registry";
+import { Provider } from "@/components/ui/provider";
 import type { Metadata } from "next";
 import "./globals.css";
+import "./reconstruction.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://nex.veyro-group.com"),
   title: { default: "NEX API — Infinite Flight Data Network", template: "%s | NEX API" },
-  description: "Build with Infinite Flight community data. Access community events and IFATC schedules through the NEX developer API",
+  description: "Build with Infinite Flight community data. Access community events and IFATC schedules through the NEX developer API.",
   keywords: ["Infinite Flight API", "Infinite Flight events API", "IFATC schedule API", "flight simulation developer API", "NEX API"],
   openGraph: {
     title: "NEX API — Infinite Flight Data Network",
@@ -32,7 +35,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeBoot }} /></head>
-      <body><NavigationLoader />{children}</body>
+      <body>
+        <EmotionRegistry>
+          <Provider><NavigationLoader />{children}</Provider>
+        </EmotionRegistry>
+      </body>
     </html>
   );
 }
