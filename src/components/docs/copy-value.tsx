@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Clipboard, HStack, Input } from "@chakra-ui/react";
-import { Copy, Check } from "lucide-react";
+import { Copy } from "lucide-react";
 
 export function CopyValue({ value, label = "Copy" }: { value: string; label?: string }) {
   return <Clipboard.Root value={value} timeout={1800}>
