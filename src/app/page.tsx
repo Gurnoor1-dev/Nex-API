@@ -46,7 +46,7 @@ export default function Home() {
                     <Text pl="4"><Text as="span" color="#9be6b3">"StartDate"</Text>: <Text as="span" color="#f3c989">"2026-12-18T00:00:00Z"</Text>,</Text>
                     <Text pl="4"><Text as="span" color="#9be6b3">"NumberOfEvents"</Text>: <Text as="span" color="#b6a4ff">3</Text>,</Text>
                     <Text pl="4"><Text as="span" color="#9be6b3">"Events"</Text>: [</Text>
-                    <Text pl="8" color="#8da0b8">{"{ "event_name": "Community Fly-in", ... }"}</Text>
+                    <Text pl="8" color="#8da0b8">{'{ "event_name": "Community Fly-in", ... }'}</Text>
                     <Text pl="4">]</Text>
                     <Text color="#83d5ff">{"}"}</Text>
                   </Box>
