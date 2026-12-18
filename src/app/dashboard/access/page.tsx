@@ -122,7 +122,7 @@ export default function Access() {
                 <VStack align="stretch" gap="4">
                   <Box><Heading size="md">Choose your OAuth client</Heading><Text color="fg.muted" fontSize="sm" mt="1">Select the type that matches where your app runs.</Text></Box>
                   <SimpleGrid columns={{ base: 1, md: 2 }} gap="3">
-                    <Box as="button" type="button" textAlign="left" p="4" borderWidth="1px" borderRadius="xl" borderColor={type === "confidential" ? "blue.500" : "border"} bg={type === "confidential" ? "blue.subtle" : "bg.panel"} onClick={() => setType("confidential")}>
+                    <Button type="button" variant="outline" h="auto" w="full" p="4" display="flex" flexDirection="column" alignItems="stretch" textAlign="left" borderColor={type === "confidential" ? "blue.500" : "border"} bg={type === "confidential" ? "blue.subtle" : "bg.panel"} onClick={() => setType("confidential")}>
                       <HStack justify="space-between"><KeyRound size={19}/>{type === "confidential"&&<Badge colorPalette="blue">Selected</Badge>}</HStack><Heading size="sm" mt="3">Confidential</Heading><Text color="fg.muted" fontSize="xs" mt="1">Server-side apps. Client secret is stored on your backend.</Text>
                     </Box>
                     <Box as="button" type="button" textAlign="left" p="4" borderWidth="1px" borderRadius="xl" borderColor={type === "public" ? "blue.500" : "border"} bg={type === "public" ? "blue.subtle" : "bg.panel"} onClick={() => setType("public")}>
