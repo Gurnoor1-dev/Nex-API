@@ -1,6 +1,77 @@
-import {NextRequest} from "next/server";import {z} from "zod";import {createClient,createAdminClient} from "@/lib/supabase/server";import {isSameOrigin} from "@/lib/csrf";import {isInfiniteFlightUser} from "@/lib/auth";
-async function admin(){const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user||!(await isInfiniteFlightUser(user.id)))return null;const db=createAdminClient();const {data:p}=await db.from("profiles").select("is_admin").eq("id",user.id).maybeSingle();return p?.is_admin?{user,db}:null;}
-const dateSchema=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(v=>{const d=new Date(v+"T00:00:00Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v});
-const schema=z.object({schedule_date:dateSchema,departure_airport:z.string().trim().max(12).optional().nullable(),arrival_airport:z.string().trim().max(12).optional().nullable(),featured_airports:z.array(z.string().trim().min(2).max(12)).max(30).optional().default([]),notes:z.string().max(1000).optional().nullable()}).strict();
-export async function GET(req:NextRequest){const a=await admin();if(!a)return Response.json({error:"Forbidden"},{status:403});const month=req.nextUrl.searchParams.get("month");let q=a.db.from("atc_schedule_days").select("*").order("schedule_date");if(month&&/^\d{4}-\d{2}$/.test(month)){const start=month+"-01";const d=new Date(start+"T00:00:00Z");d.setUTCMonth(d.getUTCMonth()+1);q=q.gte("schedule_date",start).lt("schedule_date",d.toISOString().slice(0,10));}const {data,error}=await q;if(error)return Response.json({error:"Unable to load schedule."},{status:500});return Response.json({data:data||[]},{headers:{"Cache-Control":"no-store"}});}
-export async function POST(req:NextRequest){if(!isSameOrigin(req))return Response.json({error:"Invalid request origin."},{status:403});const a=await admin();if(!a)return Response.json({error:"Forbidden"},{status:403});if(Number(req.headers.get("content-length")||0)>16384)return Response.json({error:"Request body too large."},{status:413});const parsed=schema.safeParse(await req.json().catch(()=>null));if(!parsed.success)return Response.json({error:"Invalid schedule fields."},{status:400});const b=parsed.data;const {data,error}=await a.db.from("atc_schedule_days").upsert({schedule_date:b.schedule_date,departure_airport:b.departure_airport||null,arrival_airport:b.arrival_airport||null,featured_airports:b.featured_airports,notes:b.notes||null,updated_by:a.user.id,updated_at:new Date().toISOString()},{onConflict:"schedule_date"}).select().single();if(error)return Response.json({error:"Unable to save schedule."},{status:500});return Response.json({data},{headers:{"Cache-Control":"no-store"}});}
+import { NextRequest } from "next/server";
+import { z } from "zod";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { isSameOrigin } from "@/lib/csrf";
+import { isInfiniteFlightUser } from "@/lib/auth";
+
+async function admin() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || !(await isInfiniteFlightUser(user.id))) return null;
+  const db = createAdminClient();
+  const { data: profile } = await db.from("profiles").select("is_admin").eq("id", user.id).maybeSingle();
+  return profile?.is_admin ? { user, db } : null;
+}
+
+const dateSchema = z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).refine((value) => {
+  const date = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}, "Enter a valid calendar date.");
+const airportSchema = z.string().trim().max(120, "Airport labels can be up to 120 characters.").nullable().optional().transform((value) => value || null);
+const schema = z.object({
+  schedule_date: dateSchema,
+  departure_airport: airportSchema,
+  arrival_airport: airportSchema,
+  featured_airports: z.array(z.string().trim().min(2, "Each featured airport must contain at least 2 characters.").max(120, "Airport labels can be up to 120 characters.")).max(30, "You can add up to 30 featured airports.").optional().default([]),
+  notes: z.string().trim().max(1000, "Notes can be up to 1,000 characters.").nullable().optional().transform((value) => value || null),
+}).strict();
+
+export async function GET(req: NextRequest) {
+  const auth = await admin();
+  if (!auth) return Response.json({ error: "Forbidden" }, { status: 403 });
+  const month = req.nextUrl.searchParams.get("month");
+  let query = auth.db.from("atc_schedule_days").select("*").order("schedule_date");
+  if (month && /^\\d{4}-\\d{2}$/.test(month)) {
+    const start = month + "-01";
+    const next = new Date(start + "T00:00:00.000Z");
+    next.setUTCMonth(next.getUTCMonth() + 1);
+    query = query.gte("schedule_date", start).lt("schedule_date", next.toISOString().slice(0, 10));
+  }
+  const { data, error } = await query;
+  if (error) return Response.json({ error: "Unable to load schedule." }, { status: 500 });
+  return Response.json({ data: data || [] }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function POST(req: NextRequest) {
+  if (!isSameOrigin(req)) return Response.json({ error: "Invalid request origin." }, { status: 403 });
+  const auth = await admin();
+  if (!auth) return Response.json({ error: "Forbidden" }, { status: 403 });
+  if (Number(req.headers.get("content-length") || 0) > 16384) return Response.json({ error: "Request body too large." }, { status: 413 });
+
+  const parsed = schema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    const fields: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0] || "form");
+      if (!fields[key]) fields[key] = issue.message;
+    }
+    return Response.json({ error: "Please correct the highlighted schedule fields.", fields }, { status: 400 });
+  }
+
+  const values = parsed.data;
+  const { data, error } = await auth.db.from("atc_schedule_days").upsert({
+    schedule_date: values.schedule_date,
+    departure_airport: values.departure_airport,
+    arrival_airport: values.arrival_airport,
+    featured_airports: values.featured_airports,
+    notes: values.notes,
+    updated_by: auth.user.id,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "schedule_date" }).select().single();
+
+  if (error) {
+    console.error("NEX admin schedule upsert failed:", error.message);
+    return Response.json({ error: "The schedule could not be saved. Please retry." }, { status: 500 });
+  }
+  return Response.json({ data }, { headers: { "Cache-Control": "no-store" } });
+}
