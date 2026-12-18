@@ -69,7 +69,7 @@ function StatusLine({ title, description, state }: { title: string; description:
   const palette = state === "operational" ? "green" : state === "unavailable" ? "red" : "gray";
   return <Flex justify="space-between" align="center" gap="3" py="3" borderBottomWidth="1px" borderColor="border.subtle" wrap="wrap">
     <Box><Text fontWeight="700" fontSize="sm">{title}</Text><Text color="fg.muted" fontSize="xs" mt="1">{description}</Text></Box>
-    {state === "unmonitored" ? <Badge colorPalette="gray" variant="outline">Not monitored</Badge> : <ChakraStatus.Root colorPalette={palette}><ChakraStatus.Indicator/><ChakraStatus.Label fontSize="xs">{state === "operational" ? "Operational" : "Unavailable"}</ChakraStatus.Label></ChakraStatus.Root>}
+    {state === "unmonitored" ? <Badge colorPalette="gray" variant="outline">Not monitored</Badge> : <ChakraStatus.Root colorPalette={palette}><ChakraStatus.Indicator/><Text fontSize="xs">{state === "operational" ? "Operational" : "Unavailable"}</Text></ChakraStatus.Root>}
   </Flex>;
 }
 
@@ -116,7 +116,7 @@ export default async function Status() {
               <VStack align="stretch" gap="0" mt="3">
                 {endpoints.map((item) => <Flex key={item.method + item.path} justify="space-between" align="center" gap="3" py="3" borderBottomWidth="1px" borderColor="border.subtle" wrap="wrap">
                   <HStack gap="3"><Badge colorPalette={item.method === "GET" ? "green" : "blue"}>{item.method}</Badge><Box><Text fontFamily="mono" fontSize="xs">{item.path}</Text><Text color="fg.muted" fontSize="xs" mt="1">{item.detail}</Text></Box></HStack>
-                  <ChakraStatus.Root colorPalette={item.status === "operational" ? "green" : "red"}><ChakraStatus.Indicator/><ChakraStatus.Label fontSize="xs">{item.status === "operational" ? "Operational" : "Unavailable"}</ChakraStatus.Label></ChakraStatus.Root>
+                  <ChakraStatus.Root colorPalette={item.status === "operational" ? "green" : "red"}><ChakraStatus.Indicator/><Text fontSize="xs">{item.status === "operational" ? "Operational" : "Unavailable"}</Text></ChakraStatus.Root>
                 </Flex>)}
               </VStack>
             </Collapsible.Content>
