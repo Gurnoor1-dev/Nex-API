@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Avatar, Badge, Box, Button, Flex, HStack, IconButton, NavigationMenu, Text } from "@chakra-ui/react";
-import { ArrowUpRight, BookOpen, CalendarDays, LayoutDashboard, Menu, Moon, Sun, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, CalendarDays, LayoutDashboard, Menu, Moon, RadioTower, ShieldCheck, Sun, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/browser";
 
 function applyTheme(dark: boolean) {
