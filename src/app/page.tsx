@@ -2,98 +2,125 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { AccessLink } from "@/components/access-link";
-import { Badge, Box, Button, Card, Flex, Heading, HStack, Separator, SimpleGrid, Text, VStack } from "@chakra-ui/react";
-import { ArrowRight, ArrowUpRight, CalendarDays, Check, Code2, RadioTower, ShieldCheck, Terminal } from "lucide-react";
 
-const features = [
-  { icon: CalendarDays, number: "01", title: "Community events", description: "A reliable, date-aware feed for community events, briefings and group flights.", href: "/docs/events", tag: "GET /events" },
-  { icon: RadioTower, number: "02", title: "IFATC schedules", description: "Structured daily featured-airport data for flight planning and controller discovery.", href: "/docs/atc-schedule", tag: "GET /atc-schedule" },
-  { icon: ShieldCheck, number: "03", title: "Scoped access", description: "OAuth 2.0 clients, short-lived credentials and permissions designed around your app.", href: "/docs/authorization", tag: "OAUTH 2.0" },
+const rows = [
+  { title: "Community events", body: "A date aware feed for community events, briefings and group flights, ready to drop into your calendar or Discord tool.", href: "/docs/events", cta: "Read the Events docs" },
+  { title: "IFATC schedules", body: "Structured featured airport schedules for flight planning and controller discovery, from the same base URL.", href: "/docs/atc-schedule", cta: "Read the ATC docs" },
+  { title: "Scoped access", body: "Server apps use a Client ID and Secret for 12 hour tokens. Public apps use Authorization Code with PKCE. Every token is scoped to the data it needs.", href: "/docs/authorization", cta: "Read the Authorization docs" },
+];
+
+const steps = [
+  { title: "Sign in with Infinite Flight", body: "Use your Infinite Flight account to open the developer portal." },
+  { title: "Create your API client", body: "Copy your credentials. A secret is shown once, so store it safely." },
+  { title: "Call the API", body: "Request a token, then fetch events or ATC schedules." },
+];
+
+const faqs = [
+  { q: "Is the free tier really free for life?", a: "Yes. Free is 5 requests per minute with no expiry date." },
+  { q: "What happens if I go over my limit?", a: "Requests above your limit receive HTTP 429. There are no default overage charges." },
+  { q: "What data can I get?", a: "Infinite Flight community events and IFATC featured airport schedules." },
+  { q: "How do I authenticate?", a: "Sign in with Infinite Flight to reach the developer portal. Server apps exchange a Client ID and Secret for a 12 hour token. Public apps use Authorization Code with PKCE." },
+  { q: "Who is Nex for?", a: "Individual developers building community tools, dashboards, event discovery and ATC scheduling integrations." },
+  { q: "Who runs Nex?", a: "Nex is operated by Veyro. It is an independent community platform and is not endorsed by Infinite Flight." },
 ];
 
 export default function Home() {
   return (
     <>
-      <SiteHeader/>
-      <main>
-        <Box position="relative" overflow="hidden">
-          <Box position="absolute" inset="0" className="nex-grid-bg" pointerEvents="none"/>
-          <Box className="nex-page" position="relative" pt={{ base: "16", md: "24" }} pb={{ base: "16", md: "24" }}>
-            <SimpleGrid columns={{ base: 1, lg: 2 }} gap={{ base: "12", lg: "16" }} alignItems="center">
-              <Box maxW="660px">
-                <HStack mb="6" gap="3"><Badge colorPalette="blue" variant="subtle" px="3" py="1.5" borderRadius="full">DEVELOPER PLATFORM</Badge><Text color="fg.muted" fontSize="xs" fontFamily="mono">VEYRO PRODUCT / 001</Text></HStack>
-                <Heading className="nex-display" as="h1">The data layer for <Text as="span" className="nex-gradient-text">Infinite Flight.</Text></Heading>
-                <Text mt="6" maxW="560px" color="fg.muted" fontSize={{ base: "md", md: "lg" }} lineHeight="1.85">Build better tools for the flight simulation community. NEX brings events and ATC schedules into one consistent, developer-first API.</Text>
-                <Flex mt="8" gap="3" wrap="wrap">
-                  <AccessLink>Create your API client ↗</AccessLink>
-                  <Link href="/docs"><Button size="lg" variant="outline">Explore documentation <ArrowRight size={16}/></Button></Link>
-                </Flex>
-                <HStack mt="8" gap="5" color="fg.muted" fontSize="xs" wrap="wrap">
-                  <HStack><Check size={14} color="var(--nex-blue)"/> Predictable JSON</HStack>
-                  <HStack><Check size={14} color="var(--nex-blue)"/> OAuth 2.0</HStack>
-                  <HStack><Check size={14} color="var(--nex-blue)"/> Free developer tier</HStack>
-                </HStack>
-              </Box>
-              <Card.Root className="nex-panel" overflow="hidden" shadow="2xl" borderRadius="2xl">
-                <Card.Header bg="bg.subtle" borderBottomWidth="1px" borderColor="border">
-                  <Flex justify="space-between" align="center"><HStack><Terminal size={16}/><Text fontSize="xs" fontWeight="700">NEX / API EXPLORER</Text></HStack><Badge colorPalette="green" variant="subtle">OPERATIONAL</Badge></Flex>
-                </Card.Header>
-                <Card.Body p="0">
-                  <Box px="5" py="4"><HStack justify="space-between"><HStack><Badge colorPalette="green">GET</Badge><Text fontFamily="mono" fontSize="xs">/v1/events</Text></HStack><Badge colorPalette="green" variant="subtle">200 OK</Badge></HStack></Box>
-                  <Separator/>
-                  <Box className="nex-code" border="0" borderRadius="0" p="6">
-                    <Text color="#83d5ff">{"{"}</Text>
-                    <Text pl="4"><Text as="span" color="#9be6b3">"StartDate"</Text>: <Text as="span" color="#f3c989">"2026-12-18T00:00:00Z"</Text>,</Text>
-                    <Text pl="4"><Text as="span" color="#9be6b3">"NumberOfEvents"</Text>: <Text as="span" color="#b6a4ff">3</Text>,</Text>
-                    <Text pl="4"><Text as="span" color="#9be6b3">"Events"</Text>: [</Text>
-                    <Text pl="8" color="#8da0b8">{'{ "event_name": "Community Fly-in", ... }'}</Text>
-                    <Text pl="4">]</Text>
-                    <Text color="#83d5ff">{"}"}</Text>
-                  </Box>
-                  <Flex px="5" py="3" justify="space-between" bg="bg.subtle" fontSize="10px" color="fg.muted"><Text fontFamily="mono">JSON · UTF-8</Text><Text fontFamily="mono">NEX API V1</Text></Flex>
-                </Card.Body>
-              </Card.Root>
-            </SimpleGrid>
-            <HStack mt={{ base: "12", md: "20" }} pt="5" borderTopWidth="1px" borderColor="border" justify="space-between" wrap="wrap" gap="3">
-              <Text fontSize="10px" color="fg.muted" fontFamily="mono" letterSpacing=".12em">BUILT FOR THE FLIGHT SIMULATION COMMUNITY</Text>
-              <HStack gap="5" color="fg.muted" fontSize="xs"><Text>Events</Text><Text>ATC schedules</Text><Text>Developer tools</Text></HStack>
-            </HStack>
-          </Box>
-        </Box>
+      <SiteHeader />
+      <main className="hx-main">
+        <section className="hx-sec hx-hero">
+          <div className="hx-ghost" data-parallax="0.12" style={{ right: -96, top: 40 }} aria-hidden="true"><img src="/images/nex-full.png" alt="" /></div>
+          <div className="hx hx-grid">
+            <div>
+              <h1 className="heading-1 hx-grad">
+                <span className="hl" style={{ ["--l" as string]: 0 }}><span>One API for</span></span>
+                <span className="hl" style={{ ["--l" as string]: 1 }}><span>Infinite Flight</span></span>
+                <span className="hl" style={{ ["--l" as string]: 2 }}><span>community data</span></span>
+              </h1>
+              <p className="hx-lead body-3">Events and ATC schedules in one place, for developers building community tools. Start on a free tier that never expires.</p>
+              <div className="hx-cta">
+                <AccessLink className="btn primary button-md">Get your free API key</AccessLink>
+                <p className="caption-2 m">Free for life at 5 requests per minute.</p>
+              </div>
+            </div>
+            <div className="surface hx-card">
+              <p className="caption-4 m">Example request</p>
+              <pre className="fmono"><code>
+                <span className="ln" style={{ ["--n" as string]: 0 }}>GET /v1/events</span>
+                <span className="ln" style={{ ["--n" as string]: 1 }}>Host: nex.veyro-group.com</span>
+                <span className="ln" style={{ ["--n" as string]: 2 }}>Authorization: Bearer YOUR_NEX_TOKEN</span>
+              </code></pre>
+              <div className="hx-lim body-5">
+                <div><span className="m">Free</span><span className="fmono">5 per minute</span></div>
+                <div><span className="m">Pro</span><span className="fmono">30 per minute</span></div>
+                <div><span className="m">Over the limit</span><span className="fmono">HTTP 429</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-        <Box className="nex-page" py={{ base: "16", md: "24" }}>
-          <Flex justify="space-between" align={{ base: "flex-start", md: "end" }} direction={{ base: "column", md: "row" }} gap="5" mb="9">
-            <Box><div className="nex-kicker">THE PLATFORM</div><Heading fontSize={{ base: "3xl", md: "5xl" }} letterSpacing="-.07em" mt="3">One connection.<br/><Text as="span" className="nex-gradient-text">More possibilities.</Text></Heading></Box>
-            <Text color="fg.muted" maxW="380px" fontSize="sm" lineHeight="1.8">Less time collecting scattered information. More time building the experiences pilots and controllers actually use.</Text>
-          </Flex>
-          <SimpleGrid columns={{ base: 1, md: 3 }} gap="4">
-            {features.map(({ icon: Icon, number, title, description, href, tag }) => <Card.Root key={number} className="nex-panel" transition="transform .2s, border-color .2s" _hover={{ transform: "translateY(-4px)", borderColor: "blue.300" }}>
-              <Card.Body p="6" gap="4">
-                <Flex justify="space-between" align="center"><Box p="3" bg="blue.subtle" color="blue.fg" borderRadius="xl"><Icon size={19}/></Box><Text fontFamily="mono" color="fg.subtle" fontSize="xs">{number} / 03</Text></Flex>
-                <Box><Heading size="md">{title}</Heading><Text color="fg.muted" fontSize="sm" lineHeight="1.8" mt="2">{description}</Text></Box>
-                <Flex justify="space-between" align="center" mt="auto" pt="3"><Badge variant="outline" fontFamily="mono">{tag}</Badge><Link href={href} aria-label={"Explore " + title}><ArrowUpRight size={17}/></Link></Flex>
-              </Card.Body>
-            </Card.Root>)}
-          </SimpleGrid>
-        </Box>
+        <section className="hx-sec hx-tag">
+          <div className="hx"><h2 className="heading-2" data-tagline>Stop stitching sources together. Build the tool your community actually needs.</h2></div>
+        </section>
 
-        <Box bg="bg.subtle" borderYWidth="1px" borderColor="border">
-          <Box className="nex-page" py={{ base: "16", md: "20" }}>
-            <SimpleGrid columns={{ base: 1, md: 2 }} gap="12" alignItems="center">
-              <Box><div className="nex-kicker">A DEVELOPER-FIRST API</div><Heading fontSize={{ base: "3xl", md: "5xl" }} letterSpacing="-.07em" mt="3">From first request<br/>to production.</Heading><Text color="fg.muted" mt="4" maxW="440px" lineHeight="1.8">Clear authentication, predictable responses and practical documentation. Start free and scale when your integration needs more headroom.</Text><Link href="/docs/quickstart"><Button mt="6" colorPalette="blue">Make your first request <ArrowUpRight size={15}/></Button></Link></Box>
-              <Card.Root className="nex-panel" overflow="hidden"><Card.Header bg="bg.panel" borderBottomWidth="1px" borderColor="border"><HStack justify="space-between"><HStack><Code2 size={15}/><Text fontSize="xs" fontWeight="700">TERMINAL / QUICKSTART</Text></HStack><Badge colorPalette="green">LIVE</Badge></HStack></Card.Header><Card.Body className="nex-code"><Text color="#9be6b3">$ curl https://nex.veyro-group.com/v1/events \</Text><Text pl="4" color="#9be6b3">-H "Authorization: Bearer YOUR_NEX_TOKEN"</Text><Text mt="4" color="#8294aa">{"// HTTP 200 · application/json"}</Text></Card.Body></Card.Root>
-            </SimpleGrid>
-          </Box>
-        </Box>
+        <section className="hx-sec">
+          <div className="hx">
+            <h2 className="heading-2 rv" style={{ maxWidth: 680 }} data-reveal>Fewer sources to wire up, fewer surprises</h2>
+            <div className="hx-rows">
+              {rows.map((r) => (
+                <Link key={r.title} href={r.href} className="surface hx-row" data-reveal>
+                  <h3 className="title-2">{r.title}</h3>
+                  <div><p className="body-3 m">{r.body}</p><span className="go body-5">{r.cta}</span></div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
 
-        <Box className="nex-page" py={{ base: "16", md: "24" }} textAlign="center">
-          <div className="nex-kicker">YOUR NEXT BUILD STARTS HERE</div>
-          <Heading fontSize={{ base: "3xl", md: "5xl" }} letterSpacing="-.07em" mt="4">Make the community<br/><Text as="span" className="nex-gradient-text">more connected.</Text></Heading>
-          <Text color="fg.muted" mt="4" fontSize="sm">Start building with the data your aviation community already creates.</Text>
-          <Box mt="7"><AccessLink/></Box>
-        </Box>
+        <section className="hx-sec">
+          <div className="hx">
+            <h2 className="heading-2" style={{ maxWidth: 680 }} data-reveal>From sign in to first request</h2>
+            <ol className="hx-steps">
+              {steps.map((s) => (
+                <li key={s.title} className="surface" data-reveal><h3 className="title-2">{s.title}</h3><p className="body-3 m" style={{ marginTop: 8 }}>{s.body}</p></li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="hx-sec">
+          <div className="hx">
+            <h2 className="heading-2" style={{ maxWidth: 680 }} data-reveal>Start free, pay only for more speed</h2>
+            <div className="surface hx-final" style={{ marginTop: 48 }} data-reveal>
+              <p className="body-3" style={{ maxWidth: 680 }}>Free gives you 5 requests per minute for life. Pro raises that to 30 requests per minute. Neither plan has default overage charges.</p>
+              <Link className="btn primary button-md" href="/pricing">See pricing</Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="hx-sec">
+          <div className="hx">
+            <h2 className="heading-2" style={{ maxWidth: 680 }} data-reveal>Questions developers ask</h2>
+            <div className="hx-faq">
+              {faqs.map((f) => (
+                <details key={f.q} className="surface" data-reveal><summary className="title-2">{f.q}<i /></summary><p className="body-3">{f.a}</p></details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="hx-sec">
+          <div className="hx">
+            <div className="surface hx-final" data-reveal>
+              <h2 className="heading-2" style={{ maxWidth: 680 }}>Start with 5 free requests per minute</h2>
+              <p className="body-3 m" style={{ maxWidth: 680 }}>Sign in with Infinite Flight, create a client and make your first call.</p>
+              <AccessLink className="btn primary button-md">Get your free API key</AccessLink>
+            </div>
+          </div>
+        </section>
       </main>
-      <SiteFooter/>
+      <SiteFooter />
     </>
   );
 }

@@ -1,9 +1,11 @@
 import { NavigationLoader } from "@/components/login-loader";
+import { MotionController } from "@/components/motion-controller";
 import { EmotionRegistry } from "@/components/ui/emotion-registry";
 import { Provider } from "@/components/ui/provider";
 import type { Metadata } from "next";
 import "./globals.css";
 import "./reconstruction.css";
+import "./nex-glass.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://nex.veyro-group.com"),
@@ -23,7 +25,8 @@ export const metadata: Metadata = {
 const themeBoot = `(() => {
   try {
     const saved = localStorage.getItem("veyro-theme");
-    const dark = saved === "dark" || (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const dark = saved !== "light";
+    document.documentElement.classList.add("js");
     document.documentElement.classList.toggle("dark", dark);
     document.documentElement.dataset.theme = dark ? "dark" : "light";
   } catch (_) {
@@ -37,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head><script dangerouslySetInnerHTML={{ __html: themeBoot }} /></head>
       <body>
         <EmotionRegistry>
-          <Provider><NavigationLoader />{children}</Provider>
+          <Provider><NavigationLoader /><MotionController />{children}</Provider>
         </EmotionRegistry>
       </body>
     </html>
