@@ -42,3 +42,15 @@ NEX currently exposes Events and ATC Schedule resources. Static examples must be
 - Test empty, loading, disabled, error, 429 and permission-denied states.
 - Check 200% zoom, reduced motion, long names and long URLs.
 - Verify rendered pages in a real browser before release; do not claim visual verification when no browser run was performed.
+
+## Landing theme — "Afterglow"
+
+The home page (`src/app/page.tsx`, styles in `src/app/landing.css`) uses its own dark theme, scoped under `.nx-landing` so it never leaks into the dashboard or docs. It is a deliberate exception to the light product theme above: a marketing surface laid over the supplied code-bokeh photograph.
+
+- **Canvas:** `#07090c`. **Ink:** `#f3f5f2`. **Muted / subtle text:** `#aab4af` / `#8a9691` (both clear 4.5:1 on the canvas).
+- **Accents:** signal lime `#c7f36b` (primary actions, eyebrows), ion cyan `#62e3f5` (secondary, data keys), rose `#ff6ab0` (sparing highlights).
+- **Type:** Bricolage Grotesque (display), Manrope (body), DM Mono (labels and code).
+- **Background:** `public/images/landing-bg*.jpg`, fixed behind the whole page, with pointer/scroll parallax and a veil that deepens as you scroll.
+- **Intro:** the square logo fills from gray to white like a cup of water (progress is tied to the background image, fonts and window load, so 100% means ready), then a window opens around it and expands to the viewport. Plays once per full page load.
+- **Motion budget:** this page intentionally uses richer motion (word-by-word headline, scroll reveals, spotlight/tilt cards, magnetic buttons, count-ups, a typing terminal, a marquee). All of it is progressive enhancement: with `prefers-reduced-motion`, or without JavaScript, every state is visible and nothing animates.
+- **Honesty rules still apply:** no fake live indicators or invented metrics. Numbers shown are real plan facts (5 and 30 requests/minute, 12-hour tokens, $2.99 Pro); decorative visuals are labelled as illustrations or examples.
