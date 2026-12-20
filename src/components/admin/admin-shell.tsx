@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Avatar, Badge, Box, Button, Flex, HStack, Text } from "@chakra-ui/react";
-import { Activity, ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { SpotlightNavbar } from "@/components/ui/spotlight-navbar";
 
 const adminItems = [
