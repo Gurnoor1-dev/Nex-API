@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 export interface NavItem {
   label: string;
@@ -60,7 +60,7 @@ export function SpotlightNavbar({
     };
   }, [activeIndex, items.length]);
 
-  const handleMouseMove = (event: React.MouseEvent<HTMLElement>) => {
+  const handleMouseMove = (event: MouseEvent<HTMLElement>) => {
     const nav = navRef.current;
     if (!nav) return;
     const rect = nav.getBoundingClientRect();
