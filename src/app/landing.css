@@ -4,7 +4,6 @@
  * Deep graphite canvas, warm-white type, signal-lime + ion-cyan accents, over the
  * supplied code-bokeh background image.
  */
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap');
 
 html:has(.nx-landing) { background: #07090c; }
 
@@ -263,7 +262,7 @@ html:has(.nx-landing) { background: #07090c; }
 .nx-dock-thumb { position: relative; display: grid; place-items: center; height: 104px; overflow: hidden; border-radius: 11px; color: #fff; background: linear-gradient(0deg, rgba(7, 9, 12, 0.5), rgba(7, 9, 12, 0.05)), url(/images/landing-bg-1200.jpg) var(--bx, 20%) var(--by, 30%) / 340% auto; transition: background-size 0.8s var(--ease-out); }
 .nx-dock-thumb--a { --bx: 58%; --by: 30%; }
 .nx-dock-thumb--b { --bx: 84%; --by: 58%; filter: hue-rotate(48deg) saturate(1.2); }
-.nx-dock-card:hover .nx-dock-thumb { background-size: 420% auto; }
+.nx-dock-card:hover .nx-dock-thumb { background-size: auto; }
 .nx-dock-label { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; padding: 9px 11px; border-radius: 10px; background: #f3f5f2; color: #0a0e06; font: 500 11px/1 var(--nx-mono); letter-spacing: 0.1em; text-transform: uppercase; }
 .nx-dock-label svg { transition: transform 0.35s var(--ease-out); }
 .nx-dock-card:hover .nx-dock-label svg { transform: translateX(4px); }
@@ -562,8 +561,8 @@ html:has(.nx-landing) { background: #f7f7f4; }
 .nx-menu-legal a:hover { color: #71866b; }
 .nx-hero { padding-top: clamp(124px, 17vh, 184px); }
 .nx-dock-card { border: 1px solid #e2e4dc; border-radius: 12px; background: #fff; box-shadow: 0 8px 28px rgba(32,35,31,.045); }
-.nx-dock-thumb { border-radius: 8px; background: #e9ede5; }
-.nx-dock-thumb::after { opacity: .18; }
+.nx-dock-thumb { border-radius: 8px; background: #e9ede5; background-image: none; color: #71866b; }
+.nx-dock-thumb::after { opacity: 0; }
 .nx-dock-label { background: transparent; color: #20231f; border-top: 1px solid #e2e4dc; border-radius: 0; }
 .nx-cue { color: #899087; }
 .nx-cue:hover { color: #71866b; }
