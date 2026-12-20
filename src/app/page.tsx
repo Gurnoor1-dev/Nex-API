@@ -55,27 +55,7 @@ export default function Home() {
         <style>{`.nx-landing .nx-loader,.nx-landing .nx-frame{display:none!important}.nx-landing{height:auto!important;overflow:visible!important}.nx-landing .nx-world{clip-path:none!important}.nx-landing .nx-hero-in,.nx-landing .nx-w{opacity:1!important;transform:none!important;filter:none!important}.nx-landing .nx-marquee-track{animation:none!important}`}</style>
       </noscript>
 
-      {/* Fixed full-page background: the supplied image, with parallax + a veil that deepens on scroll. */}
-      <div className="nx-bg" aria-hidden="true">
-        <div className="nx-bg-drift">
-          <img
-            className="nx-bg-img"
-            src="/images/landing-bg.jpg"
-            srcSet="/images/landing-bg-1200.jpg 1200w, /images/landing-bg.jpg 2400w"
-            sizes="100vw"
-            width={2400}
-            height={1602}
-            alt=""
-            decoding="async"
-            fetchPriority="high"
-          />
-        </div>
-        <i className="nx-orb nx-orb--a" />
-        <i className="nx-orb nx-orb--b" />
-        <i className="nx-orb nx-orb--c" />
-        <div className="nx-veil" />
-        <div className="nx-grain" />
-      </div>
+      <div className="nx-bg" aria-hidden="true" />
 
       <LandingHeader />
 
@@ -250,7 +230,7 @@ export default function Home() {
           </div>
           <nav aria-label="Footer">
             <Link href="/docs">Documentation</Link><Link href="/sandbox">Sandbox</Link><Link href="/pricing">Pricing</Link><Link href="/status">Status</Link>
-            <Link href="/legal/terms">Terms</Link><Link href="/legal/privacy">Privacy</Link><Link href="/legal/acceptable-use">Acceptable use</Link><Link href="/legal/dpa">DPA</Link>
+            <Link href="/contact">Contact</Link><Link href="/legal/terms">Terms</Link><Link href="/legal/privacy">Privacy</Link><Link href="/legal/refund">Refunds</Link><Link href="/legal/acceptable-use">Acceptable use</Link><Link href="/legal/dpa">DPA</Link>
           </nav>
           <p className="nx-footer-credit">A product by <a href="https://veyro-group.com" target="_blank" rel="noreferrer">VEYRO</a></p>
           <small>© {new Date().getFullYear()} NEX. Independent community platform. · API nex.veyro-group.com/v1</small>
