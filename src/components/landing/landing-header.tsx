@@ -120,7 +120,7 @@ export function LandingHeader() {
             <p className="nx-eyebrow">Base URL</p>
             <code>nex.veyro-group.com/v1</code>
             <AccessLink className="nx-btn nx-btn--primary">Get API access</AccessLink>
-            <p className="nx-menu-legal"><Link href="/legal/terms" onClick={close}>Terms</Link><Link href="/legal/privacy" onClick={close}>Privacy</Link><Link href="/legal/acceptable-use" onClick={close}>Acceptable use</Link></p>
+            <p className="nx-menu-legal"><Link href="/legal/terms" onClick={close}>Terms</Link><Link href="/legal/privacy" onClick={close}>Privacy</Link><Link href="/legal/refund" onClick={close}>Refunds</Link><Link href="/legal/acceptable-use" onClick={close}>Acceptable use</Link></p>
           </aside>
         </div>
       </div>
