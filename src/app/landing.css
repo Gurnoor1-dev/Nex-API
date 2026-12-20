@@ -659,3 +659,18 @@ html:has(.nx-landing) { background: #f7f7f4; }
 @media (prefers-reduced-motion: reduce) {
   .nx-marquee-track, .nx-cue svg { animation: none !important; }
 }
+
+
+/* Reuse the original NEX landing artwork, softened to sit behind the light theme. */
+.nx-bg-drift, .nx-bg-img { display: block !important; }
+.nx-bg-drift { opacity: 1; animation: none; }
+.nx-bg-img {
+  opacity: .16;
+  filter: grayscale(.7) saturate(.45) contrast(.92);
+  transform: scale(1.035);
+  will-change: auto;
+}
+.nx-veil {
+  display: block !important;
+  background: linear-gradient(180deg, rgba(247,247,244,.58), rgba(247,247,244,.78) 58%, #f7f7f4 100%);
+}
