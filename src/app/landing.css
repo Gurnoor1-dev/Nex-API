@@ -50,7 +50,7 @@ html:has(.nx-landing) { background: #07090c; }
 
 /* ───────── Intro: logo fills like a cup of water ───────── */
 .nx-loader { --p: 0; position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; pointer-events: none; }
-.nx-loader-core { position: relative; z-index: 2; transition: opacity 0.7s var(--ease-io), transform 1.2s var(--ease-io), filter 0.7s var(--ease-io); }
+.nx-loader-core { position: relative; z-index: 2; transition: opacity 0.35s ease, transform 0.55s var(--ease-out); }
 .nx-logo-glow { filter: drop-shadow(0 0 calc(var(--p) * 28px) rgba(255, 255, 255, calc(var(--p) * 0.38))); }
 .nx-logo-fill {
   position: relative; width: var(--s); aspect-ratio: 354 / 322; overflow: hidden;
@@ -97,7 +97,7 @@ html:has(.nx-landing) { background: #07090c; }
   clip-path: inset(calc(50svh - var(--win-h) / 2) calc(50vw - var(--win-w) / 2) round 28px);
   transition: clip-path 0.55s var(--ease-out);
 }
-.nx-landing[data-intro='exit'] .nx-world { clip-path: inset(0 0 0 0 round 0); transition: clip-path 1.3s var(--ease-io); }
+.nx-landing[data-intro='exit'] .nx-world { clip-path: inset(0 0 0 0 round 0); transition: clip-path 0.68s var(--ease-out); }
 .nx-landing[data-intro='done'] .nx-world { clip-path: none; }
 
 .nx-landing[data-intro='seal'] .nx-frame { opacity: 1; transition: opacity 0.4s var(--ease-out); }
@@ -105,17 +105,17 @@ html:has(.nx-landing) { background: #07090c; }
 .nx-landing[data-intro='seal'] .nx-loader-meta, .nx-landing[data-intro='exit'] .nx-loader-meta { opacity: 0; }
 .nx-landing[data-intro='exit'] .nx-frame {
   width: 100vw; height: 100vh; height: 100svh; border-radius: 0; opacity: 0;
-  transition: width 1.3s var(--ease-io), height 1.3s var(--ease-io), border-radius 1.3s var(--ease-io), opacity 0.9s ease 0.45s;
+  transition: width 0.68s var(--ease-out), height 0.68s var(--ease-out), border-radius 0.68s var(--ease-out), opacity 0.35s ease 0.25s;
 }
-.nx-landing[data-intro='exit'] .nx-loader-core { opacity: 0; transform: scale(1.7); filter: blur(10px); }
+.nx-landing[data-intro='exit'] .nx-loader-core { opacity: 0; transform: scale(1.08); }
 @keyframes nx-seal { 0% { transform: scale(1); } 45% { transform: scale(1.09); filter: brightness(1.15); } 100% { transform: scale(1); } }
 
 /* Hero entrance choreography — hidden until the window opens, then rises in. */
 .nx-hero-in {
-  opacity: 0; transform: translateY(26px); filter: blur(6px);
-  transition: opacity 0.9s var(--ease-out) calc(0.5s + var(--d, 0s)), transform 0.9s var(--ease-out) calc(0.5s + var(--d, 0s)), filter 0.9s var(--ease-out) calc(0.5s + var(--d, 0s));
+  opacity: 0; transform: translateY(14px);
+  transition: opacity 0.55s var(--ease-out) calc(0.12s + var(--d, 0s)), transform 0.55s var(--ease-out) calc(0.12s + var(--d, 0s));
 }
-.nx-landing[data-intro='exit'] .nx-hero-in, .nx-landing[data-intro='done'] .nx-hero-in { opacity: 1; transform: none; filter: none; }
+.nx-landing[data-intro='exit'] .nx-hero-in, .nx-landing[data-intro='done'] .nx-hero-in { opacity: 1; transform: none; }
 .nx-landing[data-intro='done'] .nx-hero-in { transition-delay: 0s; }
 
 /* ───────── Fixed full-page background image ───────── */
@@ -458,3 +458,12 @@ html:has(.nx-landing) { background: #07090c; }
   .nx-marquee-set:nth-child(2) { display: none; }
   .nx-water { --w: 5px; }
 }
+
+
+/* Performance: avoid continuously repainting large fixed layers while scrolling. */
+.nx-bg-drift { animation: none; }
+.nx-bg-img { transform: scale(1.035); will-change: auto; }
+.nx-veil { background: linear-gradient(180deg, rgba(7,9,12,.52), rgba(7,9,12,.28) 34%, rgba(7,9,12,.82)); }
+.nx-orb { animation: none; }
+.nx-landing .nx-card[data-tilt] { transform: none !important; }
+@media (max-width: 760px) { .nx-card { backdrop-filter: none; -webkit-backdrop-filter: none; } }
