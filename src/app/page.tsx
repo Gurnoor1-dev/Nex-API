@@ -37,15 +37,8 @@ const EVENT_DAYS = new Set([2, 5, 9, 12, 16, 19, 23]);
 
 const TERMINAL_LINES = [
   { kind: "cmd", text: "curl https://nex.veyro-group.com/v1/events \\" },
-  { kind: "cont", text: "-H \"Authorization: Bearer YOUR_NEX_TOKEN\"" },
-  { kind: "note", text: "// HTTP 200 · application/json" },
-  { kind: "out", text: "{" },
-  { kind: "out", text: "  \"StartDate\": \"2026-12-18T00:00:00Z\"," },
-  { kind: "out", text: "  \"NumberOfEvents\": 3," },
-  { kind: "out", text: "  \"Events\": [" },
-  { kind: "out", text: "    { \"event_name\": \"Community Fly-in\", ... }" },
-  { kind: "out", text: "  ]" },
-  { kind: "out", text: "}" },
+  { kind: "cont", text: "-H \\"Authorization: Bearer YOUR_NEX_TOKEN\\"" },
+  { kind: "note", text: "// Replace the placeholder with a token from your NEX account" },
 ] as const;
 
 export default function Home() {
