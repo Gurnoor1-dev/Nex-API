@@ -36,8 +36,7 @@ const MARQUEE = [
 const EVENT_DAYS = new Set([2, 5, 9, 12, 16, 19, 23]);
 
 const TERMINAL_LINES = [
-  { kind: "cmd", text: "curl https://nex.veyro-group.com/v1/events \\" },
-  { kind: "cont", text: "-H \\"Authorization: Bearer YOUR_NEX_TOKEN\\"" },
+  { kind: "cmd", text: 'curl https://nex.veyro-group.com/v1/events -H "Authorization: Bearer YOUR_NEX_TOKEN"' },
   { kind: "note", text: "// Replace the placeholder with a token from your NEX account" },
 ] as const;
 
