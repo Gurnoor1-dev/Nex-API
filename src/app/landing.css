@@ -467,3 +467,20 @@ html:has(.nx-landing) { background: #07090c; }
 .nx-orb { animation: none; }
 .nx-landing .nx-card[data-tilt] { transform: none !important; }
 @media (max-width: 760px) { .nx-card { backdrop-filter: none; -webkit-backdrop-filter: none; } }
+
+
+/* Stable navigation: no height jump or heavy blur repaint while scrolling. */
+.nx-header {
+  padding-block:14px;
+  background:rgba(7,9,12,.58);
+  border-bottom-color:var(--nx-line);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  transition:background .2s ease,border-color .2s ease,opacity .55s var(--ease-out) calc(.12s + var(--d,0s)),transform .55s var(--ease-out) calc(.12s + var(--d,0s));
+}
+.nx-landing[data-scrolled='1'] .nx-header { padding-block:14px; background:rgba(7,9,12,.82); border-bottom-color:var(--nx-line); }
+.nx-menu { transition:clip-path .58s var(--ease-io),visibility 0s linear .58s; }
+.nx-menu[data-open='true'] { transition:clip-path .58s var(--ease-io),visibility 0s; }
+.nx-menu-list li { transition:opacity .35s ease,transform .35s var(--ease-out); }
+.nx-menu[data-open='true'] .nx-menu-list li { transition:opacity .4s var(--ease-out) calc(.16s + var(--i) * .035s),transform .4s var(--ease-out) calc(.16s + var(--i) * .035s); }
+@media(max-width:760px) { .nx-header { backdrop-filter:none; -webkit-backdrop-filter:none; background:rgba(7,9,12,.82); } }
