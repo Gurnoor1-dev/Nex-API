@@ -89,7 +89,6 @@ export default function Home() {
           </div>
 
           <div className="nx-hero-copy">
-            <p className="nx-eyebrow nx-hero-in" style={v({ "--d": "0.1s" })}>Developer platform · NEX API v1</p>
             <h1 id="nx-hero-title" className="nx-title">
               <Words text="The data layer for" />
               <Words text="Infinite Flight." from={4} className="nx-grad" />
@@ -135,8 +134,7 @@ export default function Home() {
           <div className="nx-wrap">
             <div className="nx-head" data-reveal>
               <div>
-                <p className="nx-eyebrow">The platform</p>
-                <h2 className="nx-h2">One connection.<br /><span className="nx-grad">More possibilities.</span></h2>
+                  <h2 className="nx-h2">One connection.<br /><span className="nx-grad">More possibilities.</span></h2>
               </div>
               <p className="nx-sub">Less time collecting scattered information. More time building the experiences pilots and controllers actually use.</p>
             </div>
@@ -192,7 +190,6 @@ export default function Home() {
         <section id="developers" className="nx-section nx-section--tight">
           <div className="nx-wrap nx-dev">
             <div data-reveal>
-              <p className="nx-eyebrow">A developer-first API</p>
               <h2 className="nx-h2">From first request<br />to <span className="nx-grad">production.</span></h2>
               <p className="nx-sub nx-sub--left">Clear authentication, predictable responses and practical documentation. Start free and scale when your integration needs more headroom.</p>
               <ol className="nx-steps">
@@ -214,7 +211,6 @@ export default function Home() {
           <div className="nx-wrap">
             <div className="nx-head" data-reveal>
               <div>
-                <p className="nx-eyebrow">Transparent limits</p>
                 <h2 className="nx-h2" id="nx-limits-title">No surprises<br /><span className="nx-grad">on the invoice.</span></h2>
               </div>
               <p className="nx-sub">Requests above your cap receive HTTP 429. There are no default overage charges.</p>
@@ -233,7 +229,6 @@ export default function Home() {
         <section className="nx-final">
           <div className="nx-final-ring" aria-hidden="true" />
           <div className="nx-wrap nx-final-inner" data-reveal>
-            <p className="nx-eyebrow">Your next build starts here</p>
             <h2 className="nx-h2 nx-h2--xl">Make the community<br /><span className="nx-grad">more connected.</span></h2>
             <p className="nx-sub nx-sub--center">Start building with the data your aviation community already creates.</p>
             <div className="nx-actions nx-actions--center">
