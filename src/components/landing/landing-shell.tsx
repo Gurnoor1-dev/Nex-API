@@ -14,10 +14,10 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 type Phase = "loading" | "seal" | "exit" | "done";
 
 // Keep in sync with the transition durations in landing.css.
-const MIN_FILL_MS = 2800;
-const MAX_WAIT_MS = 7000;
-const SEAL_MS = 650;
-const EXIT_MS = 1450;
+const MIN_FILL_MS = 1650;
+const MAX_WAIT_MS = 4500;
+const SEAL_MS = 420;
+const EXIT_MS = 720;
 
 // Module-level on purpose: the intro plays once per full page load, not on every
 // client-side navigation back to "/".
@@ -127,11 +127,8 @@ export function LandingShell({ children }: { children: ReactNode }) {
       requestAnimationFrame(() => {
         ticking = false;
         const y = window.scrollY;
-        const vh = window.innerHeight;
-        const max = document.documentElement.scrollHeight - vh;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
         root.dataset.scrolled = y > 40 ? "1" : "0";
-        bg?.style.setProperty("--sy", String(Math.round(Math.min(y, vh))));
-        bg?.style.setProperty("--hp", clamp01(y / (vh * 0.9)).toFixed(3));
         progress?.style.setProperty("--scroll", max > 0 ? clamp01(y / max).toFixed(4) : "0");
       });
     };
@@ -207,20 +204,14 @@ export function LandingShell({ children }: { children: ReactNode }) {
         cancelAnimationFrame(raf);
       });
 
-      // Card spotlight + tilt.
+      // Card spotlight only; avoid per-pointer 3D transforms.
       root.querySelectorAll<HTMLElement>("[data-spotlight]").forEach((el) => {
-        const tilt = el.hasAttribute("data-tilt");
         const move = (e: PointerEvent) => {
           const r = el.getBoundingClientRect();
           el.style.setProperty("--cx", `${e.clientX - r.left}px`);
           el.style.setProperty("--cy", `${e.clientY - r.top}px`);
-          if (tilt) {
-            const px = (e.clientX - r.left) / r.width - 0.5;
-            const py = (e.clientY - r.top) / r.height - 0.5;
-            el.style.transform = `perspective(1100px) rotateX(${(-py * 4).toFixed(2)}deg) rotateY(${(px * 5).toFixed(2)}deg)`;
-          }
         };
-        const leave = () => { el.style.transform = ""; };
+        const leave = () => {};
         el.addEventListener("pointermove", move);
         el.addEventListener("pointerleave", leave);
         cleanups.push(() => {
