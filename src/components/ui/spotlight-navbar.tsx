@@ -28,7 +28,7 @@ export function SpotlightNavbar({
   defaultActiveIndex = 0,
 }: SpotlightNavbarProps) {
   const pathname = usePathname();
-  const navRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(defaultActiveIndex);
 
   useEffect(() => {
