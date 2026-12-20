@@ -47,7 +47,12 @@ export default function Home() {
         <style>{`.nx-landing .nx-loader,.nx-landing .nx-frame{display:none!important}.nx-landing{height:auto!important;overflow:visible!important}.nx-landing .nx-world{clip-path:none!important}.nx-landing .nx-hero-in,.nx-landing .nx-w{opacity:1!important;transform:none!important;filter:none!important}.nx-landing .nx-marquee-track{animation:none!important}`}</style>
       </noscript>
 
-      <div className="nx-bg" aria-hidden="true" />
+      <div className="nx-bg" aria-hidden="true">
+        <div className="nx-bg-drift">
+          <img className="nx-bg-img" src="/images/landing-bg-1200.jpg" alt="" />
+        </div>
+        <div className="nx-veil" />
+      </div>
 
       <LandingHeader />
 
