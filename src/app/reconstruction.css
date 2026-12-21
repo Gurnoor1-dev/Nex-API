@@ -459,7 +459,7 @@ html:not(.dark):not([data-theme="dark"]) {
 html,body { background-color:#07090c; color:#f3f5f2; }
 body {
   background-image:
-    linear-gradient(180deg,rgba(7,9,12,.90),rgba(7,9,12,.96)),
+    linear-gradient(180deg,rgba(7,9,12,.78),rgba(7,9,12,.90)),
     url('/images/landing-bg-1200.jpg');
   background-position:center,center 35%;
   background-size:cover,cover;
